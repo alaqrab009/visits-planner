@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // المدير: كل من له مستند في مجموعة managers باسم رقمه الوظيفي
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/managers/$(request.auth.token.email.split('@')[0]));
+    }
+
+    // صاحب الصفحة فقط
+    function isOwner(emp) {
+      return request.auth != null
+        && request.auth.token.email == emp + '@visits.app';
+    }
+
+    // قائمة المديرين: يقرأها المدير وصاحب الحساب، ويكتبها المدير فقط
+    match /managers/{emp} {
+      allow read: if isOwner(emp) || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /emp/{emp} {
+      allow read, create, update: if isOwner(emp) || isAdmin();
+      allow delete: if isAdmin();
+
+      // كل ما تحت صفحة الموظف (زياراته وصوره): له وللمدير فقط
+      match /{sub=**} {
+        allow read, write: if isOwner(emp) || isAdmin();
+      }
+    }
+  }
+}
