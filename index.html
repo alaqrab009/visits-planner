@@ -423,7 +423,7 @@ function renderAdmin(){
   else{h+='<div style="margin-top:10px" id="alist">';L.forEach(function(e,i){
     var x=empStats(e);
     h+='<div class="emp" data-s="'+esc((e.name+' '+e.emp).toLowerCase())+'"><div class="av">'+esc(String(e.name).charAt(0))+'</div><div class="grow"><b>'+esc(e.name)+'</b><div class="mut">'+esc(e.emp)+' · '+x.total+' زيارة · تمت '+x.done+'</div>'+
-      '<div class="mut">هذا الأسبوع: '+x.wDone+' من '+x.wTotal+'</div><div class="bar"><i style="width:'+x.pct+'%"></i></div></div><button class="btn sec" data-a="adel" data-i="'+i+'">حذف</button><button class="btn" data-a="aview" data-i="'+i+'">عرض</button></div>';});
+      '<div class="mut">هذا الأسبوع: '+x.wDone+' من '+x.wTotal+'</div><div class="bar"><i style="width:'+x.pct+'%"></i></div></div><button class="btn sec" data-a="aedit" data-i="'+i+'">تعديل</button><button class="btn sec" data-a="adel" data-i="'+i+'">حذف</button><button class="btn" data-a="aview" data-i="'+i+'">عرض</button></div>';});
     h+='</div>';}
   h+='</div>';
   h+='<div class="card"><h2>➕ إضافة موظف</h2><label>الاسم</label><input class="in" id="an" placeholder="اسم الموظف"><label>الرقم الوظيفي</label><input class="in" id="ae" inputmode="numeric" placeholder="مثال: 106315"><label>الصلاحية</label><select class="in" id="arole"><option value="emp">موظف</option><option value="mgr">مدير (يتابع ويضيف موظفين ومديرين)</option></select>'+
@@ -519,7 +519,7 @@ function startUser(u){
     $('#gate').hidden=true;viewWeek=null;if(USER.admin){tab='admin';loadAdmin();}else{tab='today';render();}setSync('ok');
     if(p.mustChange)changeCodeSheet();else if(USER.admin&&(!p.name||p.name===USER.emp))nameSheet(false);
     setTimeout(tick,1500);
-  }).catch(function(e){if(e&&e.notmgr){cloud.logout();setTimeout(function(){showGate('هذا الحساب ليس حساب مدير. استخدم الدخول العادي.',true);},150);return;}showGate('تعذّر تحميل بياناتك. تحقق من الإنترنت وأعد المحاولة.',false);});
+  }).catch(function(e){if(e&&e.removed){cloud.logout();setTimeout(function(){showGate('هذا الحساب لم يعد موجوداً. تواصل مع المدير.',true);},150);return;}if(e&&e.notmgr){cloud.logout();setTimeout(function(){showGate('هذا الحساب ليس حساب مدير. استخدم الدخول العادي.',true);},150);return;}showGate('تعذّر تحميل بياناتك. تحقق من الإنترنت وأعد المحاولة.',false);});
 }
 function changeCodeSheet(free){
   locked=!free;
@@ -896,7 +896,7 @@ document.addEventListener('click',function(e){
   else if(a==='demoexit'){USER=null;adminList=null;RO=false;tab='today';render();window.scrollTo(0,0);}
   else if(a==='exitview')exitView();
   else if(a==='arefresh')loadAdmin();
-  else if(a==='aview')enterView(+el.dataset.i);else if(a==='adel'){var ed=adminList[+el.dataset.i];if(ed)ask('حذف '+ed.name+' وكل زياراته نهائياً؟','حذف').then(function(ok){if(ok)cloud.deleteEmployee(ed.emp).then(function(){toast('تم الحذف');loadAdmin();}).catch(function(){toast('تعذّر الحذف');});});}
+  else if(a==='aview')enterView(+el.dataset.i);else if(a==='aedit'){var ee=adminList[+el.dataset.i];if(ee){sheet('<h3>✏️ تعديل بيانات الموظف</h3><label>الاسم</label><input class="in" id="en1" value="'+esc(ee.name)+'"><label>الرقم الوظيفي</label><input class="in" id="en2" inputmode="numeric" value="'+esc(ee.emp)+'"><p class="mut">عند تغيير الرقم الوظيفي يُنشأ للموظف رمز سري جديد هو رقمه الوظيفي الجديد، ويختار رمزه الخاص عند أول دخول، وتنتقل زياراته وصوره إلى الرقم الجديد.</p><div class="err" id="enerr"></div><button class="btn block" id="engo">حفظ</button><button class="btn sec block" style="margin-top:8px" id="enx">إلغاء</button>');$('#enx').onclick=closeSheet;$('#engo').onclick=function(){var nm=($('#en1').value||'').trim(),ne=toEn($('#en2').value);if(nm.length<2||!/^\d{3,12}$/.test(ne)){$('#enerr').textContent='اكتب الاسم والرقم الوظيفي (أرقام فقط)';return;}$('#engo').disabled=true;cloud.updateEmployee(ee.emp,ne,nm).then(function(){closeSheet();toast('تم الحفظ ✓');loadAdmin();}).catch(function(er){$('#engo').disabled=false;$('#enerr').textContent=(er&&er.code)||'تعذّر الحفظ';});};}}else if(a==='adel'){var ed=adminList[+el.dataset.i];if(ed)ask('حذف '+ed.name+' وكل زياراته نهائياً؟','حذف').then(function(ok){if(ok)cloud.deleteEmployee(ed.emp).then(function(){toast('تم الحذف');loadAdmin();}).catch(function(){toast('تعذّر الحذف');});});}
   else if(a==='aexport')exportAll();
   else if(a==='aimport')$('#efile').click();
   else if(a==='mimport')$('#file').click();
