@@ -28,7 +28,7 @@ const done = (v) => window.__cloudResolve && window.__cloudResolve(v);
   const blobToDataUrl = (b) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); });
   const dataUrlToBlob = (u) => { const p = u.split(','), m = /data:(.*?);/.exec(p[0]), bin = atob(p[1]), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: m ? m[1] : 'image/jpeg' }); };
 
-  const Cloud = {
+  const nkey = (n) => String(n || '').replace(/[ً-ٰٟـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, '').toLowerCase(); const Cloud = {
     enabled: true,
     initPass,
     onAuth(cb) { AU.onAuthStateChanged(auth, cb); },
@@ -50,14 +50,14 @@ const done = (v) => window.__cloudResolve && window.__cloudResolve(v);
       return { mgr: false };
     },
     async setName(emp, name, isMgr) {
-      await FS.setDoc(FS.doc(db, 'emp', emp), { name, emp }, { merge: true });
+      await FS.setDoc(FS.doc(db, 'emp', emp), { name, emp }, { merge: true }); try { await FS.setDoc(FS.doc(db, 'directory', nkey(name)), { emp }); } catch (e) {}
       if (isMgr) await FS.setDoc(FS.doc(db, 'managers', emp), { name }, { merge: true });
     },
     async listManagers() {
       const q = await FS.getDocs(FS.collection(db, 'managers'));
       return q.docs.map((d) => Object.assign({ emp: d.id }, d.data()));
     },
-    async removeManager(emp) { await FS.deleteDoc(FS.doc(db, 'managers', emp)); }, async deleteEmployee(emp) { try { const p = await FS.getDocs(FS.collection(db, 'emp', emp, 'photos')); for (const d of p.docs) await FS.deleteDoc(d.ref); } catch (e) {} try { await FS.deleteDoc(FS.doc(db, 'emp', emp, 'data', 'state')); } catch (e) {} await FS.deleteDoc(FS.doc(db, 'emp', emp)); },
+    async removeManager(emp) { await FS.deleteDoc(FS.doc(db, 'managers', emp)); }, async lookupName(n) { const s = await FS.getDoc(FS.doc(db, 'directory', nkey(n))); return s.exists() ? s.data().emp : null; }, async syncDirectory(l) { for (const x of l) { if (x && x.emp && x.name) { try { await FS.setDoc(FS.doc(db, 'directory', nkey(x.name)), { emp: x.emp }); } catch (e) {} } } }, async deleteEmployee(emp) { try { const dn = await FS.getDoc(FS.doc(db, 'emp', emp)); if (dn.exists()) { const dd = await FS.getDoc(FS.doc(db, 'directory', nkey(dn.data().name))); if (dd.exists() && dd.data().emp === emp) await FS.deleteDoc(dd.ref); } } catch (e) {} try { const p = await FS.getDocs(FS.collection(db, 'emp', emp, 'photos')); for (const d of p.docs) await FS.deleteDoc(d.ref); } catch (e) {} try { await FS.deleteDoc(FS.doc(db, 'emp', emp, 'data', 'state')); } catch (e) {} await FS.deleteDoc(FS.doc(db, 'emp', emp)); },
     async getProfile(emp, fallbackName) {
       const ref = FS.doc(db, 'emp', emp), snap = await FS.getDoc(ref);
       if (snap.exists()) return snap.data();
@@ -88,7 +88,7 @@ const done = (v) => window.__cloudResolve && window.__cloudResolve(v);
     },
     /* إنشاء حساب موظف: يستخدم نسخة ثانوية حتى لا يُسجَّل خروج المشرف */
     async createEmployee(emp, name, role) {
-      const isMgr = role === 'mgr', pw = isMgr ? MGR_PASS : initPass(emp);
+      const isMgr = role === 'mgr', pw = isMgr ? MGR_PASS : initPass(emp); { const dk = await FS.getDoc(FS.doc(db, 'directory', nkey(name))); if (dk.exists() && dk.data().emp !== emp) { const er = new Error('name'); er.code = 'الاسم مستخدم لشخص آخر'; throw er; } }
       const sec = A.initializeApp(cfg, 'sec' + Date.now());
       let existed = false;
       try {
@@ -99,7 +99,7 @@ const done = (v) => window.__cloudResolve && window.__cloudResolve(v);
       } finally { try { await A.deleteApp(sec); } catch (e) {} }
       if (existed) { const cu = await FS.getDoc(FS.doc(db, 'emp', emp)); if (cu.exists()) { if (isMgr) { const mm = await FS.getDoc(FS.doc(db, 'managers', emp)); if (!mm.exists()) await FS.setDoc(FS.doc(db, 'managers', emp), { name: cu.data().name || name }, { merge: true }); } return 'exists'; } } if (isMgr) await FS.setDoc(FS.doc(db, 'managers', emp), existed ? { name } : { name, mustChange: true }, { merge: true });
       await FS.setDoc(FS.doc(db, 'emp', emp), existed ? { name, emp } : { name, emp, mustChange: true }, { merge: true });
-      return existed ? 'exists' : 'created';
+      await FS.setDoc(FS.doc(db, 'directory', nkey(name)), { emp }); return existed ? 'exists' : 'created';
     }
   };
   done(Cloud);
