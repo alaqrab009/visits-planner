@@ -905,7 +905,7 @@ document.addEventListener('click',function(e){
     if(!nm||!/^\d{3,12}$/.test(en)){toast('اكتب الاسم والرقم الوظيفي (أرقام فقط)');return;}
     el.disabled=true;
     var role=($('#arole')&&$('#arole').value)||'emp';
-    createEmp(en,nm,role).then(function(r){toast(r==='exists'?'الحساب موجود مسبقاً، تم تحديث الاسم':'تمت إضافة '+nm+' ✓');el.disabled=false;loadAdmin();}).catch(function(e){el.disabled=false;toast('تعذّرت الإضافة: '+((e&&e.code)||''));});
+    createEmp(en,nm,role).then(function(r){toast(r==='exists'?'الرقم موجود مسبقاً، لم يتغير شيء':'تمت إضافة '+nm+' ✓');el.disabled=false;loadAdmin();}).catch(function(e){el.disabled=false;toast('تعذّرت الإضافة: '+((e&&e.code)||''));});
   }
   else if(a==='gonotif'){enableNotifications();}
   else if(a==='togremind'){if(S.remindOn){S.remindOn=false;save();render();toast('تم إيقاف التذكير');}else enableNotifications();}
