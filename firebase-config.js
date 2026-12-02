@@ -1,17 +1,2 @@
-/* ============================================================
-   ملف الإعدادات — هذا هو الملف الوحيد الذي ستعدّله أنت.
-   1) الصق بدل القيم التي بين علامتي الاقتباس إعدادات مشروعك من فايربيس.
-   2) أبقِ كل سطر كما هو، وغيّر ما بين علامتي الاقتباس فقط.
-   إذا تركت apiKey كما هي، يعمل التطبيق بدون حسابات (على الجهاز فقط).
-   ============================================================ */
-window.FIREBASE_CONFIG = {
-  apiKey: "PASTE_API_KEY_HERE",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
-};
-
-/* عرض تجريبي لشاشة المدير (للمعاينة فقط). اتركه false عند الرفع على الإنترنت. */
+window.FIREBASE_CONFIG = { apiKey: "AIzaSyDpFegDxDi0bVzGX9HlJtux4kQloll2I4I", authDomain: "visits-planner-1c3f8.firebaseapp.com", projectId: "visits-planner-1c3f8", storageBucket: "visits-planner-1c3f8.firebasestorage.app", messagingSenderId: "255636053226", appId: "1:255636053226:web:0b043f78793de1a1b08b93" };
 window.ALLOW_DEMO = false;
