@@ -384,10 +384,10 @@ function createEmp(emp,name,role){
 function loadAdmin(){
   if(USER&&USER.demo){render();return;}
   adminList=null;render();
-  if(cloud&&cloud.listManagers)cloud.listManagers().then(function(m){mgrList=m;render();}).catch(function(){});
+  if(cloud&&cloud.listManagers)cloud.listManagers().then(function(m){mgrList=m;render();if(cloud.syncDirectory)cloud.syncDirectory(m);}).catch(function(){});
   cloud.listEmployees().then(function(list){
     return Promise.all(list.map(function(p){return cloud.loadState(p.emp).catch(function(){return null;}).then(function(st){return {emp:p.emp,name:p.name||p.emp,state:st};});}));
-  }).then(function(r){adminList=r.sort(function(a,b){return String(a.name).localeCompare(String(b.name),'ar');});render();}).catch(function(){adminList=[];render();toast('تعذّر تحميل قائمة الموظفين');});
+  }).then(function(r){adminList=r.sort(function(a,b){return String(a.name).localeCompare(String(b.name),'ar');});render();if(cloud.syncDirectory)cloud.syncDirectory(r);}).catch(function(){adminList=[];render();toast('تعذّر تحميل قائمة الموظفين');});
 }
 function demoManager(){
   var start=sundayOf(addDays(new Date(),-28)),names=['أحمد الزهراني','خالد العتيبي','سعد القحطاني','فهد الغامدي','محمد الشهري','عمر حسين عثمان'],sites=['محطة القنفذة','محطة توليد الشعيبة','مستودع المقاول','ورشة الصيانة','محطة التحويل 3','مقر المقاول'],ty=Object.keys(TYPES);
@@ -474,7 +474,7 @@ function showGate(msg,withForm){
   lastGate=[msg,withForm];var g=$('#gate');g.hidden=false;
   if(withForm===false){g.innerHTML='<div class="box"><button class="lang" data-a="lang" translate="no" type="button"></button><div class="logo">📋</div><h1>مخطط الزيارات</h1><p class="mut" style="text-align:center">'+esc(msg||'جارٍ التحميل…')+'</p>'+(msg&&/تعذّر/.test(msg)?'<button class="btn block" onclick="location.reload()">إعادة المحاولة</button>':'')+'</div>';updLangBtn();return;}
   g.innerHTML='<div class="box"><button class="lang" data-a="lang" translate="no" type="button"></button><button class="mgrbtn'+(gateMgr?' on':'')+'" data-a="gatemgr" type="button" title="دخول المدير" aria-label="دخول المدير">🛡️</button><div class="logo">'+(gateMgr?'🛡️':'📋')+'</div><h1>'+(gateMgr?'دخول المدير':'مخطط الزيارات')+'</h1><p class="mut" style="text-align:center;margin:0 0 8px">'+(gateMgr?'للمديرين فقط. أول مرة: الرمز المؤقت 123456 ثم تختار رمزك':'سجّل الدخول لفتح صفحتك')+'</p>'+
-    '<label>'+(gateMgr?'الرقم الوظيفي للمدير':'الرقم الوظيفي')+'</label><input class="in" id="lemp" inputmode="numeric" autocomplete="username" placeholder="مثال: 106315">'+
+    '<label>'+(gateMgr?'اسم المدير':'الاسم')+'</label><input class="in" id="lemp" autocomplete="username" placeholder="اكتب اسمك كما سجّله المدير">'+
     '<label>الرمز السري</label><input class="in" id="lpass" type="password" autocomplete="current-password" placeholder="'+(gateMgr?'أول مرة: 123456':'أول مرة: اكتب رقمك الوظيفي')+'">'+
     '<div class="err" id="lerr">'+esc(msg||'')+'</div><button class="btn block" id="lgo" style="margin-top:10px">دخول</button></div>';
   updLangBtn();gateAccts();$('#lgo').onclick=doLogin;$('#lpass').onkeydown=function(e){if(e.key==='Enter')doLogin();};
@@ -482,13 +482,13 @@ function showGate(msg,withForm){
 function getAccts(){try{return JSON.parse(localStorage.getItem('vp_accts')||'[]');}catch(e){return [];}} function saveAcct(emp,name,mgr){try{var a=getAccts().filter(function(x){return x.emp!==emp;});a.unshift({emp:emp,name:name,mgr:!!mgr});localStorage.setItem('vp_accts',JSON.stringify(a.slice(0,8)));}catch(e){}} function gateAccts(){var ac=getAccts().filter(function(a){return !!a.mgr===gateMgr;}),le=$('#lemp');if(!ac.length||!le)return;var lb=le.previousElementSibling;lb.insertAdjacentHTML('beforebegin','<label>الاسم</label><select class="in" id="lsel">'+ac.map(function(a){return '<option value="'+esc(a.emp)+'">'+esc(a.name)+'</option>';}).join('')+'<option value="">حساب آخر…</option></select>');var sl=$('#lsel');function sync(){var d=sl.value?'none':'';lb.style.display=d;le.style.display=d;}sl.onchange=sync;sync();} function toEn(s){return String(s||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c);}).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c);}).trim();}
 function doLogin(){
   var sl=$('#lsel'),emp=(sl&&sl.value)?sl.value:toEn($('#lemp').value),pass=toEn($('#lpass').value);
-  if(!/^\d{3,12}$/.test(emp)){$('#lerr').textContent='اكتب الرقم الوظيفي بالأرقام فقط';return;}
+  if(!emp){$('#lerr').textContent='اكتب اسمك';return;}
   if(!pass){$('#lerr').textContent='اكتب الرمز السري';return;}
   var b=$('#lgo');b.disabled=true;b.textContent='جارٍ الدخول…';$('#lerr').textContent='';
-  cloud.login(emp,pass).catch(function(e){
+  (/^\d{3,12}$/.test(emp)?Promise.resolve(emp):cloud.lookupName(emp).then(function(x){if(!x)throw {code:'noname'};return x;})).then(function(em){return cloud.login(em,pass);}).catch(function(e){
     var c=e&&e.code||'';
     b.disabled=false;b.textContent='دخول';
-    $('#lerr').textContent=/network/.test(c)?'تحقق من اتصال الإنترنت':(/too-many/.test(c)?'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة':'الرقم الوظيفي أو الرمز غير صحيح');
+    $('#lerr').textContent=/network/.test(c)?'تحقق من اتصال الإنترنت':(/too-many/.test(c)?'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة':(c==='noname'?'الاسم غير مسجّل عند المدير':'الاسم أو الرمز غير صحيح'));
   });
 }
 function nameSheet(free){
