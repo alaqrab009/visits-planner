@@ -583,14 +583,14 @@ function renderNotif(){
     '<p class="mut" style="margin-top:8px">الإشعار اليومي يعمل عندما تكون صفحة الموقع مفتوحة في المتصفح وقت التذكير. للتذكير المضمون حتى والموقع مغلق تماماً: نزّل ملف التقويم (.ics) وافتحه على جوالك فتُضاف كل الزيارات مع تنبيه يومي.</p></div>';
   h+=installCard();
   if(window.ALLOW_DEMO&&!(cloud&&cloud.enabled)&&!USER)h+='<div class="card"><h2>👁️ معاينة شاشة المدير</h2><p class="mut">لترى كيف يتابع المدير الموظفين، ببيانات تجريبية لا تمس بياناتك.</p><button class="btn block" data-a="demoon">فتح العرض التجريبي</button></div>';
-  if(cloudOn())h+='<div class="card row"><div class="av" style="width:46px;height:46px;border-radius:14px;background:var(--soft);color:var(--brand);font-weight:800;display:flex;align-items:center;justify-content:center">👤</div><div class="grow"><b>'+esc(USER.name||'')+'</b><div class="mut">الرقم الوظيفي: '+esc(USER.emp)+'</div></div><button class="btn sec" data-a="logout">تسجيل خروج</button></div>';
+  if(cloudOn())h+='<div class="card row"><div class="av" style="width:46px;height:46px;border-radius:14px;background:var(--soft);color:var(--brand);font-weight:800;display:flex;align-items:center;justify-content:center">👤</div><div class="grow"><b>'+esc(USER.name||'')+'</b><div class="mut">الرقم الوظيفي: '+esc(USER.emp)+'</div></div><button class="btn sec" data-a="logout">تسجيل خروج</button></div>';if(cloudOn()&&!isMgr()&&USER&&!USER.demo)h+='<div class="card"><h2>🔐 الحساب</h2><button class="btn sec block" data-a="chcode">تغيير رمزي السري</button></div>';
   return h;
 }
 
 /* ---------- تبويب الأدوات ---------- */
 function renderMore(){
   var h='';
-  if(cloudOn())h+='<div class="card row"><div class="av" style="width:46px;height:46px;border-radius:14px;background:var(--soft);color:var(--brand);font-weight:800;display:flex;align-items:center;justify-content:center">👤</div><div class="grow"><b>'+esc(USER.name||'')+'</b><div class="mut">الرقم الوظيفي: '+esc(USER.emp)+'</div></div><button class="btn sec" data-a="logout">تسجيل خروج</button></div>';
+  if(cloudOn())h+='<div class="card row"><div class="av" style="width:46px;height:46px;border-radius:14px;background:var(--soft);color:var(--brand);font-weight:800;display:flex;align-items:center;justify-content:center">👤</div><div class="grow"><b>'+esc(USER.name||'')+'</b><div class="mut">الرقم الوظيفي: '+esc(USER.emp)+'</div></div><button class="btn sec" data-a="logout">تسجيل خروج</button></div>';if(cloudOn()&&!isMgr()&&USER&&!USER.demo)h+='<div class="card"><h2>🔐 الحساب</h2><button class="btn sec block" data-a="chcode">تغيير رمزي السري</button></div>';
   if(isMgr()){
     if(USER.demo)h+='<div class="card"><h2>🧪 العرض التجريبي للمدير</h2><p class="mut">هذه بيانات تجريبية للمعاينة فقط.</p><button class="btn sec block" data-a="demoexit">الخروج من العرض التجريبي</button></div>';
     h+='<div class="card"><h2>🔐 الحساب</h2><p class="mut">حساب المدير للمتابعة فقط، لا توجد فيه زيارات خاصة.</p><div class="grid2"><button class="btn sec" data-a="editname">✏️ تعديل اسمي</button><button class="btn sec" data-a="chcode">تغيير رمزي السري</button></div><button class="btn sec block" style="margin-top:8px" data-a="lang" translate="no">العربية / English</button></div>';
@@ -611,14 +611,14 @@ function renderMore(){
 function render(){
   var app=$('#app'),y=window.scrollY;
   if(isMgr()&&(tab==='today'||tab==='weeks'||tab==='notif'))tab='admin';
-  if(!isMgr()&&tab==='more')tab=RO?'today':'notif';
+  if(RO&&tab==='more')tab='today';
   if(RO&&tab==='notif')tab='today';
   var body=tab==='today'?renderToday():(tab==='weeks'?renderWeeks():(tab==='admin'?renderAdmin():(tab==='notif'?renderNotif():renderMore())));
   if(RO&&USER&&USER.admin)body='<div class="card"><h2>⚙️ إدارة هذا الموظف</h2><label>تاريخ بداية السنة (W1) — يُفضّل يوم أحد</label><input class="in" type="date" id="mstart" value="'+esc(S.start)+'"><button class="btn block" style="margin-top:10px" data-a="mimport">📥 رفع ملف Excel أو Word لهذا الموظف</button><p class="mut" style="margin-top:8px">الملف يُضاف لهذا الموظف وحده. تظهر بياناتك للقراءة فقط عدا هذين الأمرين.</p></div>'+body;
   if(RO)body='<div class="card ro row"><div class="grow"><b>👁️ عرض بيانات: '+esc(viewEmpName)+'</b><div style="font-size:13px">للقراءة فقط — لا يمكنك التعديل</div></div><button class="btn" data-a="exitview">رجوع</button></div>'+body;
   app.innerHTML=body;
   $('#navadmin').hidden=!isMgr();$('#outbtn').hidden=!USER;
-  document.querySelector('[data-tab=today]').hidden=isMgr();document.querySelector('[data-tab=weeks]').hidden=isMgr();document.querySelector('[data-tab=notif]').hidden=isMgr()||RO;document.querySelector('[data-tab=more]').hidden=!isMgr();
+  document.querySelector('[data-tab=today]').hidden=isMgr();document.querySelector('[data-tab=weeks]').hidden=isMgr();document.querySelector('[data-tab=notif]').hidden=isMgr()||RO;document.querySelector('[data-tab=more]').hidden=RO;
   document.querySelectorAll('.nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab);});
   $('#heroSub').textContent=heroText();
   var aq=$('#aq');if(aq){aq.oninput=function(){admQ=aq.value.trim().toLowerCase();document.querySelectorAll('#alist .emp').forEach(function(r){r.hidden=!!admQ&&r.dataset.s.indexOf(admQ)<0;});};if(admQ)aq.oninput();}
