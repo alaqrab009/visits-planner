@@ -97,7 +97,7 @@ const done = (v) => window.__cloudResolve && window.__cloudResolve(v);
         catch (e) { if (e.code === 'auth/email-already-in-use') existed = true; else throw e; }
         await AU.signOut(a);
       } finally { try { await A.deleteApp(sec); } catch (e) {} }
-      if (isMgr) await FS.setDoc(FS.doc(db, 'managers', emp), existed ? { name } : { name, mustChange: true }, { merge: true });
+      if (existed) { const cu = await FS.getDoc(FS.doc(db, 'emp', emp)); if (cu.exists()) { if (isMgr) { const mm = await FS.getDoc(FS.doc(db, 'managers', emp)); if (!mm.exists()) await FS.setDoc(FS.doc(db, 'managers', emp), { name: cu.data().name || name }, { merge: true }); } return 'exists'; } } if (isMgr) await FS.setDoc(FS.doc(db, 'managers', emp), existed ? { name } : { name, mustChange: true }, { merge: true });
       await FS.setDoc(FS.doc(db, 'emp', emp), existed ? { name, emp } : { name, emp, mustChange: true }, { merge: true });
       return existed ? 'exists' : 'created';
     }
