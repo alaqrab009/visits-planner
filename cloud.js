@@ -57,7 +57,7 @@ const done = (v) => window.__cloudResolve && window.__cloudResolve(v);
       const q = await FS.getDocs(FS.collection(db, 'managers'));
       return q.docs.map((d) => Object.assign({ emp: d.id }, d.data()));
     },
-    async removeManager(emp) { await FS.deleteDoc(FS.doc(db, 'managers', emp)); },
+    async removeManager(emp) { await FS.deleteDoc(FS.doc(db, 'managers', emp)); }, async deleteEmployee(emp) { try { const p = await FS.getDocs(FS.collection(db, 'emp', emp, 'photos')); for (const d of p.docs) await FS.deleteDoc(d.ref); } catch (e) {} try { await FS.deleteDoc(FS.doc(db, 'emp', emp, 'data', 'state')); } catch (e) {} await FS.deleteDoc(FS.doc(db, 'emp', emp)); },
     async getProfile(emp, fallbackName) {
       const ref = FS.doc(db, 'emp', emp), snap = await FS.getDoc(ref);
       if (snap.exists()) return snap.data();
