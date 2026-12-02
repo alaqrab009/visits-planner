@@ -423,7 +423,7 @@ function renderAdmin(){
   else{h+='<div style="margin-top:10px" id="alist">';L.forEach(function(e,i){
     var x=empStats(e);
     h+='<div class="emp" data-s="'+esc((e.name+' '+e.emp).toLowerCase())+'"><div class="av">'+esc(String(e.name).charAt(0))+'</div><div class="grow"><b>'+esc(e.name)+'</b><div class="mut">'+esc(e.emp)+' · '+x.total+' زيارة · تمت '+x.done+'</div>'+
-      '<div class="mut">هذا الأسبوع: '+x.wDone+' من '+x.wTotal+'</div><div class="bar"><i style="width:'+x.pct+'%"></i></div></div><button class="btn" data-a="aview" data-i="'+i+'">عرض</button></div>';});
+      '<div class="mut">هذا الأسبوع: '+x.wDone+' من '+x.wTotal+'</div><div class="bar"><i style="width:'+x.pct+'%"></i></div></div><button class="btn sec" data-a="adel" data-i="'+i+'">حذف</button><button class="btn" data-a="aview" data-i="'+i+'">عرض</button></div>';});
     h+='</div>';}
   h+='</div>';
   h+='<div class="card"><h2>➕ إضافة موظف</h2><label>الاسم</label><input class="in" id="an" placeholder="اسم الموظف"><label>الرقم الوظيفي</label><input class="in" id="ae" inputmode="numeric" placeholder="مثال: 106315"><label>الصلاحية</label><select class="in" id="arole"><option value="emp">موظف</option><option value="mgr">مدير (يتابع ويضيف موظفين ومديرين)</option></select>'+
@@ -896,7 +896,7 @@ document.addEventListener('click',function(e){
   else if(a==='demoexit'){USER=null;adminList=null;RO=false;tab='today';render();window.scrollTo(0,0);}
   else if(a==='exitview')exitView();
   else if(a==='arefresh')loadAdmin();
-  else if(a==='aview')enterView(+el.dataset.i);
+  else if(a==='aview')enterView(+el.dataset.i);else if(a==='adel'){var ed=adminList[+el.dataset.i];if(ed)ask('حذف '+ed.name+' وكل زياراته نهائياً؟','حذف').then(function(ok){if(ok)cloud.deleteEmployee(ed.emp).then(function(){toast('تم الحذف');loadAdmin();}).catch(function(){toast('تعذّر الحذف');});});}
   else if(a==='aexport')exportAll();
   else if(a==='aimport')$('#efile').click();
   else if(a==='mimport')$('#file').click();
