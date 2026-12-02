@@ -477,11 +477,11 @@ function showGate(msg,withForm){
     '<label>'+(gateMgr?'الرقم الوظيفي للمدير':'الرقم الوظيفي')+'</label><input class="in" id="lemp" inputmode="numeric" autocomplete="username" placeholder="مثال: 106315">'+
     '<label>الرمز السري</label><input class="in" id="lpass" type="password" autocomplete="current-password" placeholder="'+(gateMgr?'أول مرة: 123456':'أول مرة: اكتب رقمك الوظيفي')+'">'+
     '<div class="err" id="lerr">'+esc(msg||'')+'</div><button class="btn block" id="lgo" style="margin-top:10px">دخول</button></div>';
-  updLangBtn();$('#lgo').onclick=doLogin;$('#lpass').onkeydown=function(e){if(e.key==='Enter')doLogin();};
+  updLangBtn();gateAccts();$('#lgo').onclick=doLogin;$('#lpass').onkeydown=function(e){if(e.key==='Enter')doLogin();};
 }
-function toEn(s){return String(s||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c);}).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c);}).trim();}
+function getAccts(){try{return JSON.parse(localStorage.getItem('vp_accts')||'[]');}catch(e){return [];}} function saveAcct(emp,name,mgr){try{var a=getAccts().filter(function(x){return x.emp!==emp;});a.unshift({emp:emp,name:name,mgr:!!mgr});localStorage.setItem('vp_accts',JSON.stringify(a.slice(0,8)));}catch(e){}} function gateAccts(){var ac=getAccts().filter(function(a){return !!a.mgr===gateMgr;}),le=$('#lemp');if(!ac.length||!le)return;var lb=le.previousElementSibling;lb.insertAdjacentHTML('beforebegin','<label>الاسم</label><select class="in" id="lsel">'+ac.map(function(a){return '<option value="'+esc(a.emp)+'">'+esc(a.name)+'</option>';}).join('')+'<option value="">حساب آخر…</option></select>');var sl=$('#lsel');function sync(){var d=sl.value?'none':'';lb.style.display=d;le.style.display=d;}sl.onchange=sync;sync();} function toEn(s){return String(s||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c);}).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c);}).trim();}
 function doLogin(){
-  var emp=toEn($('#lemp').value),pass=toEn($('#lpass').value);
+  var sl=$('#lsel'),emp=(sl&&sl.value)?sl.value:toEn($('#lemp').value),pass=toEn($('#lpass').value);
   if(!/^\d{3,12}$/.test(emp)){$('#lerr').textContent='اكتب الرقم الوظيفي بالأرقام فقط';return;}
   if(!pass){$('#lerr').textContent='اكتب الرمز السري';return;}
   var b=$('#lgo');b.disabled=true;b.textContent='جارٍ الدخول…';$('#lerr').textContent='';
@@ -507,7 +507,7 @@ function startUser(u){
     if(gateMgr&&!USER.admin){var e0=new Error('notmgr');e0.notmgr=true;throw e0;}
     return cloud.getProfile(emp,r.name).then(function(p){if(r.mgr&&r.mustChange!==false)p=Object.assign({},p,{mustChange:true});return p;});
   }).then(function(p){
-    USER.name=p.name||emp;
+    USER.name=p.name||emp;saveAcct(emp,USER.name,USER.admin);
     if(USER.admin){S=def();return p;}
     return cloud.loadState(emp).then(function(remote){
       S=load();
