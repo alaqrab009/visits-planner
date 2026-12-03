@@ -647,7 +647,7 @@ function editSheet(id,w,d){
     '<label>نوع الزيارة</label><select class="in" id="etype">'+topt+'</select>'+
     '<div class="grid2"><div><label>الأسبوع</label><select class="in" id="ew">'+wo+'</select></div><div><label>اليوم</label><select class="in" id="ed">'+dopt+'</select></div></div>'+
     '<div class="mut" id="edate" style="margin-top:6px"></div>'+
-    '<label>الموقع</label><input class="in" id="es" value="'+esc(v?v.site:'')+'" placeholder="مثال: القنفذة">'+
+    '<div id="sitew" '+(isWs?'hidden':'')+'><label>الموقع</label><input class="in" id="es" value="'+esc(v?v.site:'')+'" placeholder="مثال: القنفذة"></div>'+
     '<label id="eloclbl"'+(isWs?' hidden':'')+'>'+(isWs?'نوع الورشة':'وصف المهمة')+'</label><textarea class="in" id="eloc" rows="2"'+(isWs?' hidden':'')+' placeholder="'+(isWs?'اكتب نوع الورشة':'اكتب وصف المهمة')+'">'+esc(v?v.location||'':'')+'</textarea>'+
     '<label>اسم المقاول</label><input class="in" id="econ" list="econlist" autocomplete="off" value="'+esc(v?v.contractor||'':'')+'" placeholder="اختياري">'+
     '<div id="wkw" '+(isWs?'':'hidden')+'><div class="grid2"><div><label>عدد موظفي الشركة / No. of Employees</label><input class="in" type="number" min="0" inputmode="numeric" id="estaff" value="'+esc(v&&v.staff!=null?v.staff:'')+'"></div><div><label>عدد موظفي المقاول / No. of Contractors</label><input class="in" type="number" min="0" inputmode="numeric" id="ecrew" value="'+esc(v&&v.crew!=null?v.crew:'')+'"></div></div></div>'+
@@ -662,7 +662,7 @@ function editSheet(id,w,d){
   function upd(){var dd=dateOf(+$('#ew').value,+$('#ed').value);$('#edate').textContent='📅 '+fLong(dd);}
   $('#ew').onchange=upd;$('#ed').onchange=upd;upd();
   $('#wsdep').onchange=function(){$('#wsd2').hidden=$('#wsdep').value!=='Others';};$('#wstype').onchange=function(){$('#wsot').hidden=$('#wstype').value!=='Other';};$('#ehas').onchange=function(){$('#econsw').hidden=!$('#ehas').checked;};
-  $('#etype').onchange=function(){$('#permw').hidden=!hasPermit($('#etype').value);$('#consw').hidden=($('#etype').value!=='tour');var ws=$('#etype').value==='workshop';$('#wkw').hidden=!ws;$('#wsx').hidden=!ws;$('#resw').hidden=ws;$('#attw').hidden=!ws;$('#eloclbl').hidden=ws;$('#eloc').hidden=ws;$('#eloclbl').textContent=tr(ws?'نوع الورشة':'وصف المهمة');$('#eloc').placeholder=tr(ws?'اكتب نوع الورشة':'اكتب وصف المهمة');};
+  $('#etype').onchange=function(){$('#permw').hidden=!hasPermit($('#etype').value);$('#consw').hidden=($('#etype').value!=='tour');var ws=$('#etype').value==='workshop';$('#wkw').hidden=!ws;$('#wsx').hidden=!ws;$('#resw').hidden=ws;$('#sitew').hidden=ws;$('#attw').hidden=!ws;$('#eloclbl').hidden=ws;$('#eloc').hidden=ws;$('#eloclbl').textContent=tr(ws?'نوع الورشة':'وصف المهمة');$('#eloc').placeholder=tr(ws?'اكتب نوع الورشة':'اكتب وصف المهمة');};
   var exs=Object.keys((v&&v.extra)||{}).map(function(k){return [k,exOf(v)[k]];});
   function drawExtras(){
     var box=$('#extras');if(!box)return;box.innerHTML='';
@@ -698,7 +698,7 @@ function editSheet(id,w,d){
   };
   onClose=function(){delPhotos(added);};
   $('#esave').onclick=function(){
-    var site=$('#es').value.trim();if(!site){toast('اكتب اسم الموقع أو الزيارة');return;}
+    var site=$('#es').value.trim();if($('#etype').value==='workshop')site=wsLoc(wsRead())||site||'ورشة عمل';if(!site){toast('اكتب اسم الموقع أو الزيارة');return;}
     var ty=$('#etype').value,has=ty==='tour'&&$('#ehas').checked,gone=removed.slice();
     if(ty!=='workshop')gone=gone.concat(lists.photos,v&&v.photos?v.photos:[]);
     if(!hasPermit(ty)&&lists.permits.length){gone=gone.concat(lists.permits);lists.permits=[];}
