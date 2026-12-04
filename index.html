@@ -958,7 +958,7 @@ window.CloudReady.then(function(c){
   if(c.error){showGate('تعذّر الاتصال بالخدمة. تحقق من الإنترنت وأعد المحاولة.',false);return;}
   c.onAuth(function(u){if(u)startUser(u);else{USER=null;showGate('');}});
 });
-window.__app={getS:function(){return S;},setView:function(){}};
+(function(){var leaving=false;try{history.replaceState({g:0},'');history.pushState({g:1},'');}catch(e){}window.addEventListener('popstate',function(){if(leaving)return;try{history.pushState({g:1},'');}catch(e){}if($('#bg').classList.contains('show')){if(!locked)closeSheet();return;}ask('هل تريد الخروج من التطبيق؟','نعم، خروج').then(function(ok){if(ok){leaving=true;history.go(-2);setTimeout(function(){leaving=false;try{window.close();}catch(e){}},500);}});});})();window.__app={getS:function(){return S;},setView:function(){}};
 })();
 </script>
 </body>
