@@ -80,7 +80,7 @@ h2{margin:0 0 10px;font-size:17px;font-weight:800}
 .slot h4{margin:0 0 6px;font-size:13px;color:var(--mut);font-weight:700}
 .add{width:100%;border:2px dashed var(--line);background:transparent;color:var(--mut);border-radius:14px;padding:10px;font-weight:700}
 .nav{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(env(safe-area-inset-bottom,0px) + 8px);z-index:20}
-.nav button{border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;padding:6px 18px;border-radius:14px}
+.nav button{border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:14px}
 .nav button svg{width:24px;height:24px}
 .nav button.on{color:var(--brand);background:var(--soft)}
 .sheetbg{position:fixed;inset:0;background:rgba(2,6,23,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
@@ -172,7 +172,7 @@ table.wt td .add{padding:8px;font-size:13px}
 
 <nav class="nav">
   <button data-tab="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M9 16l2 2 4-4"/></svg>هذا الأسبوع</button>
-  <button data-tab="weeks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>الأسابيع</button>
+  <button data-tab="weeks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>الأسابيع</button><button data-tab="leave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>الإجازات</button>
   <button data-tab="admin" id="navadmin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6M17 4.5a3.5 3.5 0 010 7M21.5 20c0-2.6-1.6-4.5-3.8-5.4"/></svg>الإدارة</button>
   <button data-tab="notif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>الإشعارات</button>
   <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>الأدوات</button>
@@ -568,7 +568,7 @@ function renderWeeks(){
 }
 
 /* ---------- تبويب الإشعارات ---------- */
-function renderNotif(){
+function leaveDate(s){var d=parseIso(s);return fShort(d)+' '+d.getFullYear();}function renderLeave(){var L=(S.leaves||[]).slice().sort(function(a,b){return a.from<b.from?-1:1;}),tot=0,h='';if(!RO)h+='<div class="card"><h2>إضافة إجازة</h2><label>من تاريخ</label><input class="in" type="date" id="lfrom"><label>إلى تاريخ</label><input class="in" type="date" id="lto"><label>ملاحظة (اختياري)</label><input class="in" id="lnote" placeholder="مثال: إجازة اعتيادية"><button class="btn block" style="margin-top:10px" data-a="addleave">إضافة الإجازة</button></div>';h+='<div class="card"><h2>إجازاتي</h2>';if(!L.length)h+='<p class="mut">لا توجد إجازات مسجلة.</p>';L.forEach(function(x){var n=Math.round((parseIso(x.to)-parseIso(x.from))/86400000)+1;tot+=n;h+='<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="grow"><b>من '+esc(leaveDate(x.from))+' إلى '+esc(leaveDate(x.to))+'</b><div class="mut">'+n+' يوم'+(x.note?' · '+esc(x.note):'')+'</div></div>'+(RO?'':'<button class="btn red" data-a="delleave" data-id="'+esc(x.id)+'">حذف</button>')+'</div>';});if(L.length)h+='<p class="mut" style="margin-top:8px">مجموع الأيام: <b>'+tot+'</b></p>';return h+'</div>';}function renderNotif(){
   var notifOk='Notification' in window,perm=notifOk?Notification.permission:'unsupported';
   var h='';
   if(cloudOn()&&USER)h+='<div class="card"><h2>👤 بياناتي</h2><div class="sw"><div><b>الاسم</b></div><span>'+esc(USER.name||'')+'</span></div><div class="sw"><div><b>الرقم الوظيفي</b><div class="mut">يحدده المدير</div></div><span>'+esc(USER.emp)+'</span></div><button class="btn sec block" style="margin-top:10px" data-a="editname">✏️ تعديل الاسم</button></div>';
@@ -610,15 +610,15 @@ function renderMore(){
 /* ---------- التصيير ---------- */
 function render(){
   var app=$('#app'),y=window.scrollY;
-  if(isMgr()&&(tab==='today'||tab==='weeks'||tab==='notif'))tab='admin';
+  if(isMgr()&&(tab==='today'||tab==='weeks'||tab==='leave'||tab==='notif'))tab='admin';
   if(RO&&tab==='more')tab='today';
   if(RO&&tab==='notif')tab='today';
-  var body=tab==='today'?renderToday():(tab==='weeks'?renderWeeks():(tab==='admin'?renderAdmin():(tab==='notif'?renderNotif():renderMore())));
+  var body=tab==='today'?renderToday():(tab==='weeks'?renderWeeks():(tab==='admin'?renderAdmin():(tab==='notif'?renderNotif():(tab==='leave'?renderLeave():renderMore()))));
   if(RO&&USER&&USER.admin)body='<div class="card"><h2>⚙️ إدارة هذا الموظف</h2><label>تاريخ بداية السنة (W1) — يُفضّل يوم أحد</label><input class="in" type="date" id="mstart" value="'+esc(S.start)+'"><button class="btn block" style="margin-top:10px" data-a="mimport">📥 رفع ملف Excel أو Word لهذا الموظف</button><p class="mut" style="margin-top:8px">الملف يُضاف لهذا الموظف وحده. تظهر بياناتك للقراءة فقط عدا هذين الأمرين.</p></div>'+body;
   if(RO)body='<div class="card ro row"><div class="grow"><b>👁️ عرض بيانات: '+esc(viewEmpName)+'</b><div style="font-size:13px">للقراءة فقط — لا يمكنك التعديل</div></div><button class="btn" data-a="exitview">رجوع</button></div>'+body;
   app.innerHTML=body;
   $('#navadmin').hidden=!isMgr();$('#outbtn').hidden=!USER;
-  document.querySelector('[data-tab=today]').hidden=isMgr();document.querySelector('[data-tab=weeks]').hidden=isMgr();document.querySelector('[data-tab=notif]').hidden=isMgr()||RO;document.querySelector('[data-tab=more]').hidden=RO;
+  document.querySelector('[data-tab=today]').hidden=isMgr();document.querySelector('[data-tab=weeks]').hidden=isMgr();document.querySelector('[data-tab=leave]').hidden=isMgr();document.querySelector('[data-tab=notif]').hidden=isMgr()||RO;document.querySelector('[data-tab=more]').hidden=RO;
   document.querySelectorAll('.nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab);});
   $('#heroSub').textContent=heroText();
   var aq=$('#aq');if(aq){aq.oninput=function(){admQ=aq.value.trim().toLowerCase();document.querySelectorAll('#alist .emp').forEach(function(r){r.hidden=!!admQ&&r.dataset.s.indexOf(admQ)<0;});};if(admQ)aq.oninput();}
@@ -875,7 +875,7 @@ document.addEventListener('click',function(e){
   if(nb){tab=nb.dataset.tab;query='';if(tab==='admin'&&adminList===null)loadAdmin();else render();window.scrollTo(0,0);return;}
   var el=e.target.closest('[data-a]');if(!el)return;
   var a=el.dataset.a,id=el.dataset.id;
-  if(a==='lang'){I18N.setLang(I18N.lang()==='en'?'ar':'en');return;}
+  if(a==='lang'){I18N.setLang(I18N.lang()==='en'?'ar':'en');return;}if(a==='addleave'||a==='delleave'){if(RO)return;S.leaves=S.leaves||[];if(a==='delleave'){S.leaves=S.leaves.filter(function(x){return x.id!==id;});save();render();toast('تم الحذف');return;}var lf=$('#lfrom').value,lt=$('#lto').value,ln=$('#lnote').value.trim();if(!lf||!lt){toast('اختر تاريخ البداية والنهاية');return;}if(lt<lf){toast('تاريخ النهاية قبل تاريخ البداية');return;}S.leaves.push({id:uid(),from:lf,to:lt,note:ln});save();render();toast('تمت إضافة الإجازة');return;}
   if(RO&&(a==='tog'||a==='add'||a==='gonotif'||a==='togremind'||a==='wipe'))return;
   if(a==='tog'){var v=S.visits.filter(function(x){return x.id===id;})[0];if(v){v.done=!v.done;save();render();if(v.done)toast('أحسنت! تم تسجيل الزيارة ✓');}}
   else if(a==='edit'){if(RO)viewSheet(id);else editSheet(id);}
