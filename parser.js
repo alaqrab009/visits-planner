@@ -103,7 +103,7 @@
       if (!site) { site = notes; notes = ''; }
       if (!w || w < 1 || w > 52) return;
       cnt[w] = cnt[w] || 0;
-      var d = (dayHint != null) ? dayHint : Math.min(cnt[w], 4);
+      var d = (dayHint != null) ? dayHint : [2, 3, 4, 0, 1][Math.min(cnt[w], 4)];
       cnt[w]++;
       ex = ex || {};
       var rec = { week: w, day: d, site: site, location: ex.location || '', notes: notes || '', done: !!done, time: time || '', type: ex.type || '', contractor: ex.contractor || '', consultant: ex.consultant || '', result: ex.result || '', staff: ex.staff || '', crew: ex.crew || '' };
