@@ -442,7 +442,7 @@ function renderAdmin(){
   h+='</div>';
   h+='<div class="card"><h2>➕ إضافة موظف</h2><label>الاسم</label><input class="in" id="an" placeholder="اسم الموظف"><label>الرقم الوظيفي</label><input class="in" id="ae" inputmode="numeric" placeholder="مثال: 106315"><label>الصلاحية</label><select class="in" id="arole"><option value="emp">موظف</option><option value="mgr">مدير (يتابع ويضيف موظفين ومديرين)</option></select>'+
     '<div class="grid2" style="margin-top:12px"><button class="btn" data-a="aadd">إضافة</button><button class="btn sec" data-a="aimport">📥 من ملف Excel</button></div>'+
-    '<p class="mut" style="margin-top:8px">يدخل الموظف برقمه الوظيفي، ثم يختار رمزاً سرياً خاصاً به في أول دخول. ملف Excel بعمودين: الاسم والرقم الوظيفي. المدير الجديد يدخل من أيقونة 🛡️ برمز مؤقت 123456.</p></div>';
+    '<p class="mut" style="margin-top:8px">يدخل الموظف باسمه كما كتبته هنا ورمزه المؤقت 123456، ثم يختار رمزاً سرياً خاصاً به في أول دخول. ملف Excel بعمودين: الاسم والرقم الوظيفي. المدير الجديد يدخل من أيقونة 🛡️ برمز مؤقت 123456.</p></div>';
   h+='<div class="card"><h2>🛡️ المديرون'+(mgrList.length?' <span class="chip">'+mgrList.length+'</span>':'')+'</h2>'+(mgrList.length?mgrList.map(function(m,i){return '<div class="emp"><div class="av">'+esc(String(m.name||m.emp).charAt(0))+'</div><div class="grow"><b>'+esc(m.name||m.emp)+'</b><div class="mut">'+esc(m.emp)+'</div></div>'+((USER&&m.emp!==USER.emp&&!USER.demo)?'<button class="btn sec" data-a="delmgr" data-i="'+i+'">إزالة</button>':(USER&&m.emp===USER.emp&&!USER.demo?'<button class="btn sec" data-a="chcode">تغيير الرمز</button>':''))+'</div>';}).join(''):'<div class="empty">لا يوجد</div>')+'</div>';
   return h;
 }
@@ -490,7 +490,7 @@ function showGate(msg,withForm){
   if(withForm===false){g.innerHTML='<div class="box"><button class="lang" data-a="lang" translate="no" type="button"></button><div class="logo">📋</div><h1>مخطط الزيارات</h1><p class="mut" style="text-align:center">'+esc(msg||'جارٍ التحميل…')+'</p>'+(msg&&/تعذّر/.test(msg)?'<button class="btn block" onclick="location.reload()">إعادة المحاولة</button>':'')+'</div>';updLangBtn();return;}
   g.innerHTML='<div class="box"><button class="lang" data-a="lang" translate="no" type="button"></button><button class="mgrbtn'+(gateMgr?' on':'')+'" data-a="gatemgr" type="button" title="دخول المدير" aria-label="دخول المدير">🛡️</button><div class="logo">'+(gateMgr?'🛡️':'📋')+'</div><h1>'+(gateMgr?'دخول المدير':'مخطط الزيارات')+'</h1><p class="mut" style="text-align:center;margin:0 0 8px">'+(gateMgr?'للمديرين فقط. أول مرة: الرمز المؤقت 123456 ثم تختار رمزك':'سجّل الدخول لفتح صفحتك')+'</p>'+
     '<label>'+(gateMgr?'اسم المدير':'الاسم')+'</label><input class="in" id="lemp" autocomplete="username" placeholder="اكتب اسمك كما سجّله المدير">'+
-    '<label>الرمز السري</label><input class="in" id="lpass" type="password" autocomplete="current-password" placeholder="'+(gateMgr?'أول مرة: 123456':'أول مرة: اكتب رقمك الوظيفي')+'">'+
+    '<label>الرمز السري</label><input class="in" id="lpass" type="password" autocomplete="current-password" placeholder="'+(gateMgr?'أول مرة: 123456':'أول مرة: 123456')+'">'+
     '<div class="err" id="lerr">'+esc(msg||'')+'</div><button class="btn block" id="lgo" style="margin-top:10px">دخول</button></div>';
   updLangBtn();gateAccts();$('#lgo').onclick=doLogin;$('#lpass').onkeydown=function(e){if(e.key==='Enter')doLogin();};
 }
@@ -547,6 +547,7 @@ function changeCodeSheet(free){
     if(a.length<6){er.textContent='الرمز يجب أن يكون 6 خانات على الأقل';return;}
     if(a!==b){er.textContent='الرمزان غير متطابقين';return;}
     if(a===USER.emp){er.textContent='لا تستخدم رقمك الوظيفي كرمز، اختر رمزاً مختلفاً';return;}
+    if(a==='123456'||/^(\d)\1+$/.test(a)){er.textContent='رمز سهل التخمين، اختر رمزاً مختلفاً';return;}
     $('#cpgo').disabled=true;
     cloud.changeCode(USER.emp,a).then(function(){locked=false;closeSheet();toast('تم حفظ رمزك السري ✓');if(USER.admin&&(!USER.name||USER.name===USER.emp))setTimeout(function(){nameSheet(false);},300);}).catch(function(){$('#cpgo').disabled=false;er.textContent='تعذّر الحفظ، سجّل الخروج ثم ادخل وأعد المحاولة';});
   };
