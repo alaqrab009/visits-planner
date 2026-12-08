@@ -52,7 +52,7 @@
     'ثم 5 زيارات تحتها، أو جدول بأعمدة (الأسبوع، اليوم، الموقع، ملاحظات).': 'followed by 5 visits under it, or a table with columns (Week, Day, Site, Notes).',
     // ---- الدخول والحساب ----
     'سجّل الدخول لفتح صفحتك': 'Sign in to open your page', 'الرقم الوظيفي': 'Employee number', 'الرمز السري': 'Secret code',
-    'مثال: 106315': 'Example: 106315', 'أول مرة: اكتب رقمك الوظيفي': 'First time: type your employee number', 'جارٍ الدخول…': 'Signing in…',
+    'مثال: 106315': 'Example: 106315', 'أول مرة: 123456': 'First time: 123456', 'رمز سهل التخمين، اختر رمزاً مختلفاً': 'Easy to guess, choose a different code', 'جارٍ الدخول…': 'Signing in…',
     'جارٍ التحميل…': 'Loading…', 'جارٍ تحميل بياناتك…': 'Loading your data…', 'إعادة المحاولة': 'Try again',
     '🔐 اختر رمزك السري': '🔐 Choose your secret code', 'هذا الرمز خاص بك وحدك، ولا يعرفه أحد. استخدمه في كل دخول بعد الآن.': 'This code is yours alone. Use it every time you sign in from now on.',
     'الرمز الجديد (6 خانات أو أكثر)': 'New code (6 characters or more)', 'أعد كتابة الرمز': 'Type the code again', 'حفظ الرمز': 'Save code',
@@ -67,7 +67,7 @@
     'تم حفظ رمزك السري ✓': 'Your secret code was saved ✓',
     // ---- الإدارة ----
     '➕ إضافة موظف': '➕ Add an employee', 'اسم الموظف': 'Employee name', '📥 من ملف Excel': '📥 From an Excel file',
-    'يدخل الموظف برقمه الوظيفي، ثم يختار رمزاً سرياً خاصاً به في أول دخول. ملف Excel بعمودين: الاسم والرقم الوظيفي. المدير الجديد يدخل من أيقونة 🛡️ برمز مؤقت 123456.': 'The employee signs in with the employee number, then chooses a personal secret code on first sign-in. Excel file with two columns: name and employee number. A new manager signs in from the 🛡️ icon with the temporary code 123456.',
+    'يدخل الموظف باسمه كما كتبته هنا ورمزه المؤقت 123456، ثم يختار رمزاً سرياً خاصاً به في أول دخول. ملف Excel بعمودين: الاسم والرقم الوظيفي. المدير الجديد يدخل من أيقونة 🛡️ برمز مؤقت 123456.': 'The employee signs in with the name you typed here and the temporary code 123456, then chooses a personal secret code on first sign-in. Excel file with two columns: name and employee number. A new manager signs in from the 🛡️ icon with the temporary code 123456.',
     'لا يوجد موظفون بعد': 'No employees yet', '⬇️ تصدير بيانات الجميع (Excel)': '⬇️ Export everyone\'s data (Excel)',
     'للقراءة فقط — لا يمكنك التعديل': 'Read only — you cannot edit', 'تمت العملية': 'Done', 'حسابات جديدة:': 'New accounts:', 'موجودة مسبقاً:': 'Already existing:', 'تعذّرت:': 'Failed:',
     // ---- الاستيراد ----
