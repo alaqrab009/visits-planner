@@ -104,6 +104,18 @@ const done = (v) => window.__cloudResolve && window.__cloudResolve(v);
       return s.exists() ? dataUrlToBlob(s.data().d) : null;
     },
     async delPhoto(emp, id) { await FS.deleteDoc(FS.doc(db, 'emp', emp, 'photos', id)); },
+    async usageStats() {
+      const list = await this.listEmployees();
+      let stateBytes = 0, photos = 0, sBytes = 0, sN = 0;
+      for (const e of list) {
+        try { const s = await FS.getDoc(FS.doc(db, 'emp', e.emp, 'data', 'state')); if (s.exists()) stateBytes += new Blob([s.data().json || '']).size; } catch (x) {}
+        let n = 0;
+        try { const c = await FS.getCountFromServer(FS.collection(db, 'emp', e.emp, 'photos')); n = c.data().count; photos += n; } catch (x) {}
+        if (n && sN < 12) { try { const q = await FS.getDocs(FS.query(FS.collection(db, 'emp', e.emp, 'photos'), FS.limit(2))); q.docs.forEach((d) => { if (sN < 12) { sBytes += String((d.data() || {}).d || '').length; sN++; } }); } catch (x) {} }
+      }
+      const avg = sN ? sBytes / sN : 0;
+      return { emps: list.length, photos, photoBytes: Math.round(avg * photos), stateBytes, avgPhoto: avg };
+    },
     async listEmployees() {
       const q = await FS.getDocs(FS.collection(db, 'emp'));
       const mg = new Set((await FS.getDocs(FS.collection(db, 'managers'))).docs.map((d) => d.id));
