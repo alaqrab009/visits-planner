@@ -104,6 +104,15 @@ const done = (v) => window.__cloudResolve && window.__cloudResolve(v);
       return s.exists() ? dataUrlToBlob(s.data().d) : null;
     },
     async delPhoto(emp, id) { await FS.deleteDoc(FS.doc(db, 'emp', emp, 'photos', id)); },
+    async libList() { const q = await FS.getDocs(FS.collection(db, 'library')); return q.docs.map((d) => Object.assign({ id: d.id }, d.data())); },
+    async libAdd(meta, dataUrl) {
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), CH = 700000, n = Math.ceil(dataUrl.length / CH);
+      for (let i = 0; i < n; i++) await FS.setDoc(FS.doc(db, 'library', id, 'parts', String(i).padStart(3, '0')), { n: i, d: dataUrl.slice(i * CH, (i + 1) * CH) });
+      await FS.setDoc(FS.doc(db, 'library', id), Object.assign({}, meta, { parts: n }));
+      return id;
+    },
+    async libGet(id) { const q = await FS.getDocs(FS.collection(db, 'library', id, 'parts')); const ps = q.docs.map((d) => d.data()).sort((a, b) => a.n - b.n); return dataUrlToBlob(ps.map((p) => p.d).join('')); },
+    async libDel(id) { const q = await FS.getDocs(FS.collection(db, 'library', id, 'parts')); for (const d of q.docs) await FS.deleteDoc(d.ref); await FS.deleteDoc(FS.doc(db, 'library', id)); },
     async usageStats() {
       const list = await this.listEmployees();
       let stateBytes = 0, photos = 0, sBytes = 0, sN = 0;
