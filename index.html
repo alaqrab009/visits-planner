@@ -146,7 +146,7 @@ table.wt td .add{padding:8px;font-size:13px}
 .pill{border:0;border-radius:99px;padding:9px 6px;width:100%;font-weight:800;font-size:12px;background:var(--line);color:var(--mut)}
 .pill.on{background:var(--ok);color:#fff}
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800;margin-inline-end:6px;vertical-align:middle}
-.t-tour{background:#dbeafe;color:#1d4ed8}.t-bbc{background:#fce7f3;color:#be185d}.t-safety{background:#dcfce7;color:#15803d}.t-workshop{background:#fef3c7;color:#b45309}.t-ptw{background:#e0f2fe;color:#0369a1}.t-hq{background:#ede9fe;color:#6d28d9}.t-warehouse{background:#ffedd5;color:#c2410c}
+.t-tour{background:#dbeafe;color:#1d4ed8}.t-bbc{background:#fce7f3;color:#be185d}.t-safety{background:#dcfce7;color:#15803d}.t-workshop{background:#fef3c7;color:#b45309}.t-ptw{background:#e0f2fe;color:#0369a1}.t-hq{background:#ede9fe;color:#6d28d9}.t-warehouse{background:#ffedd5;color:#c2410c}.t-admin{background:#e0e7ff;color:#3730a3}
 .dash{background:linear-gradient(135deg,#0b3b4a,#0f766e);color:#fff;border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
 .dash h2{margin:0;color:#fff;font-size:18px}.dash .sub{opacity:.8;font-size:12px;margin-top:2px}
 .dper{display:flex;gap:6px;margin:12px 0}.dper button{flex:1;border:0;border-radius:12px;padding:8px 4px;font:inherit;font-weight:700;font-size:13px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}.dper button.on{background:#fff;color:#0b3b4a}
@@ -218,10 +218,10 @@ table.wt td .add{padding:8px;font-size:13px}
 var DAYS_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس'],DAYS_EN=['Sunday','Monday','Tuesday','Wednesday','Thursday'];
 var DAYS=DAYS_AR.slice();
 function tr(s){return I18N.tr(s);}
-var TYPES_AR={tour:'زيارة مجدولة',bbc:'زيارة BBC',safety:'زيارة سلامة',workshop:'ورشة عمل',ptw:'تصريح العمل PTW',hq:'زيارة مقر مقاول',warehouse:'زيارة مستودع مقاول'};
-var TYPES_EN={tour:'Scheduled visit',bbc:'BBC visit',safety:'Safety visit',workshop:'Workshop',ptw:'Work Permit PTW',hq:'Contractor HQ visit',warehouse:'Contractor warehouse visit'};
+var TYPES_AR={tour:'زيارة مجدولة',bbc:'زيارة BBC',safety:'زيارة سلامة',workshop:'ورشة عمل',ptw:'تصريح العمل PTW',hq:'زيارة مقر مقاول',warehouse:'زيارة مستودع مقاول',admin:'زيارة إدارية'};
+var TYPES_EN={tour:'Scheduled visit',bbc:'BBC visit',safety:'Safety visit',workshop:'Workshop',ptw:'Work Permit PTW',hq:'Contractor HQ visit',warehouse:'Contractor warehouse visit',admin:'Administrative visit'};
 var TYPES=Object.assign({},TYPES_AR);
-var TYPE_KEYS=['tour','bbc','safety','workshop','ptw','hq','warehouse'];
+var TYPE_KEYS=['tour','bbc','safety','workshop','ptw','hq','warehouse','admin'];
 
 /* ---------- تخزين الصور (IndexedDB مع بديل في الذاكرة) ---------- */
 var memPh={};
