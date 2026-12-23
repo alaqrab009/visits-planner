@@ -476,7 +476,7 @@ function dashHtml(){
   h+='<div class="dtiles"><div class="dt g"><b>'+n.pos+'</b><span>✅ ملاحظات إيجابية</span></div><div class="dt r"><b>'+n.neg+'</b><span>⚠️ ملاحظات سلبية</span></div><div class="dt a"><b>'+by.workshop.d+'</b><span>🛠️ ورش عمل منفذة</span></div><div class="dt s"><b>'+by.ptw.d+'</b><span>📄 تصاريح عمل PTW</span></div></div>';
   var bars='';TYPE_KEYS.forEach(function(k){var b=by[k];if(!b.t)return;bars+='<div class="db"><div class="l"><span>'+esc(TYPES_AR[k])+'</span><span>'+b.d+' / '+b.t+'</span></div><div class="tr"><i style="width:'+Math.round(b.d*100/b.t)+'%"></i></div></div>';});
   h+='<div class="dbars"><b style="font-size:13px">توزيع الزيارات حسب النوع</b>'+(bars||'<div class="sub" style="margin-top:8px">لا توجد زيارات في هذه الفترة</div>')+'</div>';
-  h+='<div class="dbtn"><button data-a="dpull">⬇️ سحب التقرير (Excel)</button><button data-a="dpullpdf">⬇️ سحب التقرير (PDF)</button></div></div>';
+  h+='<div class="dbtn"><button data-a="pick" data-x="dpull" data-p="dpullpdf" data-t="سحب التقرير">⬇️ سحب التقرير…</button></div></div>';
   return h;
 }
 function renderAdmin(){
@@ -490,7 +490,7 @@ function renderAdmin(){
       '<div class="emp" style="display:block;margin:0"><div class="mut">نسبة التنفيذ</div><b style="font-size:22px">'+(T?Math.round(D*100/T):0)+'%</b></div>'+
       '<div class="emp" style="display:block;margin:0"><div class="mut">زيارات هذا الأسبوع</div><b style="font-size:22px">'+WD+' / '+WT+'</b></div></div>';
     if(idle)h+='<p class="mut" style="margin-top:8px">موظفون بلا زيارات بعد: '+idle+'</p>';
-    h+='<button class="btn block" style="margin-top:10px" data-a="aexport">⬇️ تصدير تقرير كل الموظفين (Excel)</button><button class="btn block" style="margin-top:8px" data-a="apdf">⬇️ تصدير تقرير كل الموظفين (PDF)</button>';
+    h+='<button class="btn block" style="margin-top:10px" data-a="pick" data-x="aexport" data-p="apdf" data-t="تصدير تقرير كل الموظفين">⬇️ تصدير تقرير كل الموظفين…</button>';
     h+='<div class="grid2" style="margin-top:10px"><button class="btn sec" data-a="mbackup">💾 نسخة احتياطية (بلا صور)</button><button class="btn sec" data-a="mrestore">♻️ استرجاع نسخة</button></div><p class="mut" style="margin-top:6px">النسخة تضم زيارات وإجازات كل الموظفين دون الصور. الاسترجاع يستبدل بيانات الموظفين الموجودين في الملف فقط.</p>';
     var rs=(L.filter(function(e){return e.state&&e.state.start;})[0]||{state:{start:S.start}}).state.start,rb=parseIso(normStart(rs)),rt=new Date(),rw=Math.min(52,Math.max(1,Math.floor(Math.round((new Date(rt.getFullYear(),rt.getMonth(),rt.getDate())-rb)/86400000)/7)+1)),ro='';
     for(var ri=1;ri<=52;ri++)ro+='<option value="'+ri+'"'+(ri===rw?' selected':'')+'>W'+ri+' — من '+esc(fShort(addDays(rb,(ri-1)*7)))+'</option>';
@@ -498,7 +498,7 @@ function renderAdmin(){
       '<div id="rbox-week"><label>الأسبوع</label><select class="in" id="rweek">'+ro+'</select></div>'+
       '<div id="rbox-day" hidden><label>اليوم</label><input class="in" type="date" id="rday" value="'+iso(rt)+'"></div>'+
       '<div id="rbox-month" hidden><label>الشهر</label><input class="in" type="month" id="rmonth" value="'+iso(rt).slice(0,7)+'"></div>'+
-      '<button class="btn block" style="margin-top:10px" data-a="rpull">⬇️ سحب التقرير (Excel)</button><button class="btn block" style="margin-top:8px" data-a="rpullpdf">⬇️ سحب التقرير (PDF)</button><p class="mut" style="margin-top:6px">التقرير يضم زيارات كل الموظفين في الفترة المختارة.</p></div>';
+      '<button class="btn block" style="margin-top:10px" data-a="pick" data-x="rpull" data-p="rpullpdf" data-t="سحب التقرير">⬇️ سحب التقرير…</button><p class="mut" style="margin-top:6px">التقرير يضم زيارات كل الموظفين في الفترة المختارة.</p></div>';
   if(USER&&USER.emp==='101010'&&cloudOn())h+='<div class="card" id="usagecard"><h2>📈 حجم البيانات</h2><p class="mut">يحسب المساحة المستخدمة من الحد المجاني (1 جيجابايت). يظهر لحسابك وحدك.</p><div id="usageout"></div><button class="btn block" style="margin-top:10px" data-a="usage">احسب الحجم</button></div>';
   }
   h+='</div>';
@@ -687,7 +687,7 @@ function renderMore(){
     if(USER.demo)h+='<div class="card"><h2>🧪 العرض التجريبي للمدير</h2><p class="mut">هذه بيانات تجريبية للمعاينة فقط.</p><button class="btn sec block" data-a="demoexit">الخروج من العرض التجريبي</button></div>';
     h+='<div class="card"><h2>🔐 الحساب</h2><p class="mut">حساب المدير للمتابعة فقط، لا توجد فيه زيارات خاصة.</p><div class="grid2"><button class="btn sec" data-a="editname">✏️ تعديل اسمي</button><button class="btn sec" data-a="chcode">تغيير رمزي السري</button></div><button class="btn sec block" style="margin-top:8px" data-a="lang" translate="no">العربية / English</button></div>';
     h+='<div class="card"><h2>👥 إدارة الموظفين</h2><p class="mut">إضافة موظف أو رفع قائمة من Excel، ومتابعة الجميع، من تبويب الإدارة.</p><button class="btn block" data-a="gotoadmin">فتح تبويب الإدارة</button></div>';
-    h+='<div class="card"><h2>📤 التقارير</h2><button class="btn block" data-a="aexport">⬇️ تصدير بيانات كل الموظفين (Excel)</button><button class="btn block" style="margin-top:8px" data-a="apdf">⬇️ تصدير بيانات كل الموظفين (PDF)</button><p class="mut" style="margin-top:8px">ملف واحد فيه كل زيارات كل الموظفين: الموقع والمقاول والحالة والتاريخ.</p></div>';
+    h+='<div class="card"><h2>📤 التقارير</h2><button class="btn block" data-a="pick" data-x="aexport" data-p="apdf" data-t="تصدير بيانات كل الموظفين">⬇️ تصدير بيانات كل الموظفين…</button><p class="mut" style="margin-top:8px">ملف واحد فيه كل زيارات كل الموظفين: الموقع والمقاول والحالة والتاريخ.</p></div>';
     h+=libCard();h+=installCard();
     return h;
   }
@@ -695,7 +695,7 @@ function renderMore(){
     '<p class="mut">يفهم الملف الصيغ مثل: <b>W1</b> ثم 5 زيارات تحتها، أو جدول بأعمدة (الأسبوع، اليوم، الموقع، ملاحظات).</p>'+
     '<button class="btn sec block" data-a="template">⬇️ تنزيل قالب Excel جاهز (52 أسبوعاً)</button></div>';
   h+='<div class="card"><h2>📆 بداية السنة</h2><label>تاريخ بداية الأسبوع الأول (W1) — يُفضّل يوم ثلاثاء</label><input class="in" type="date" id="start" value="'+esc(S.start)+'"><p class="mut">أيام العمل: الأحد إلى الخميس. تتغير كل التواريخ تلقائياً عند تعديل هذا التاريخ.</p></div>';
-  h+=contactsCard();h+=cmpCard();if(!RO)h+=tplCard();h+='<div class="card"><h2>📤 التصدير والنسخ</h2><label>ملخص الإنجاز الشهري</label><input class="in" type="month" id="mrmonth" value="'+iso(new Date()).slice(0,7)+'"><button class="btn block" style="margin:8px 0 12px" data-a="mrep">📑 ملخص الإنجاز الشهري (PDF)</button><button class="btn block" style="margin:0 0 12px" data-a="yrep">📘 تقرير الإنجاز السنوي (PDF)</button><div class="grid2"><button class="btn" data-a="xlsx">تصدير Excel</button><button class="btn" data-a="xpdf">تصدير PDF</button><button class="btn sec" data-a="jsonout">نسخة احتياطية</button><button class="btn sec" data-a="jsonin">استرجاع نسخة</button><button class="btn red" data-a="wipe">حذف الكل</button></div></div>';
+  h+=contactsCard();h+=cmpCard();if(!RO)h+=tplCard();h+='<div class="card"><h2>📤 التصدير والنسخ</h2><label>ملخص الإنجاز الشهري</label><input class="in" type="month" id="mrmonth" value="'+iso(new Date()).slice(0,7)+'"><button class="btn block" style="margin:8px 0 12px" data-a="mrep">📑 ملخص الإنجاز الشهري (PDF)</button><button class="btn block" style="margin:0 0 12px" data-a="yrep">📘 تقرير الإنجاز السنوي (PDF)</button><div class="grid2"><button class="btn" style="grid-column:1/-1" data-a="pick" data-x="xlsx" data-p="xpdf" data-t="تصدير زياراتي">📤 تصدير زياراتي…</button><button class="btn sec" data-a="jsonout">نسخة احتياطية</button><button class="btn sec" data-a="jsonin">استرجاع نسخة</button><button class="btn red" data-a="wipe">حذف الكل</button></div></div>';
   return h;
 }
 
@@ -939,6 +939,8 @@ function yearReport(){
   h+='<div class="ft">أُنشئ من مخطط الزيارات اليومية · '+esc(iso(new Date()))+'</div></body></html>';
   w.document.write(h);w.document.close();setTimeout(function(){try{w.focus();w.print();}catch(e){}},700);toast('اختر «حفظ كـ PDF» من نافذة الطباعة');
 }
+function fireA(a){var b=document.createElement('button');b.dataset.a=a;b.style.display='none';document.body.appendChild(b);b.click();b.remove();}
+function pickFmt(title,ax,ap){sheet('<h2>'+esc(title)+'</h2><p class="mut">اختر صيغة الملف</p><div class="grid2"><button class="btn" id="pfx">📊 Excel</button><button class="btn" id="pfp">📄 PDF</button></div><button class="btn sec block" style="margin-top:8px" id="pfc">إلغاء</button>');$('#pfx').onclick=function(){closeSheet();fireA(ax);};$('#pfp').onclick=function(){closeSheet();fireA(ap);};$('#pfc').onclick=closeSheet;}
 function siteKey(s){return String(s||'').replace(/\s+/g,' ').trim().toLowerCase();}
 function siteOpts(){var seen={},a=[];S.visits.forEach(function(v){var n=String(v.site||'').replace(/\s+/g,' ').trim(),k=siteKey(n);if(n&&!seen[k]){seen[k]=1;a.push(n);}});a.sort();return a.map(function(n){return '<option value="'+esc(n)+'">';}).join('');}
 function siteHistory(id){
@@ -1135,6 +1137,7 @@ document.addEventListener('click',function(e){
   if(a==='tpldel'){S.tpl=(S.tpl||[]).filter(function(x){return x.id!==id;});save();render();return;}
   if(a==='vshare'){shareVisit(id);return;}
   if(a==='shist'){siteHistory(id);return;}
+  if(a==='pick'){pickFmt(el.dataset.t,el.dataset.x,el.dataset.p);return;}
   if(a==='dper'){dashP=el.dataset.p;render();return;}
   if(a==='dpull'||a==='dpullpdf'){if(!isMgr()||!adminList){toast('انتظر تحميل الموظفين');return;}exportAll(dashFilter(),dashLabel(),a==='dpullpdf');return;}
   if(a==='rpull'||a==='rpullpdf'){if(!isMgr()||!adminList){toast('انتظر تحميل الموظفين');return;}var rty=$('#rtype').value,rf=null,rl='كل-الفترة';if(rty==='week'){var rn=+$('#rweek').value;rf=function(v){return v.week===rn;};rl='W'+rn;}else if(rty==='day'){var rd=$('#rday').value;if(!rd){toast('اختر اليوم');return;}rf=function(v,st){return iso(dateOfS(st.start||S.start,v.week,v.day))===rd;};rl=rd;}else if(rty==='month'){var rm=$('#rmonth').value;if(!rm){toast('اختر الشهر');return;}rf=function(v,st){return iso(dateOfS(st.start||S.start,v.week,v.day)).slice(0,7)===rm;};rl=rm;}exportAll(rf,rl,a==='rpullpdf');return;}
