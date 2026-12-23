@@ -159,6 +159,7 @@ table.wt td .add{padding:8px;font-size:13px}
 .db{margin:8px 0}.db .l{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}.db .tr{height:9px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}.db .tr i{display:block;height:100%;border-radius:9px;background:#fbbf24}
 .dbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.dbtn button{border:0;border-radius:14px;padding:11px;font:inherit;font-weight:700;background:#fff;color:#0b3b4a;cursor:pointer}
 .micb{display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;border:0;border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;font-size:13px;background:var(--soft);color:var(--brand);cursor:pointer}.micb.on{background:#fee2e2;color:#b91c1c}
+.shb{display:inline-block;margin-inline-start:6px;padding:0 6px;border-radius:8px;background:var(--soft);font-size:13px;cursor:pointer}
 .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .th{position:relative;width:76px;height:76px;border-radius:12px;overflow:hidden;background:var(--line)}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -356,7 +357,7 @@ function visitHtml(v,showDate){
   if(v.notes)sub.push(v.notes);
   var ty=TYPES[v.type]?'<span class="badge t-'+v.type+'">'+TYPES[v.type]+'</span>':'';
   return '<div class="v'+(v.done?' done':'')+'"><button class="chk" data-a="tog" data-id="'+v.id+'" aria-label="تم">✓</button>'+
-    '<div class="vb" data-a="edit" data-id="'+v.id+'"><div class="vt">'+ty+esc(v.site)+'</div>'+(sub.length?'<div class="vs">'+esc(sub.join(' · '))+'</div>':'')+'</div></div>';
+    '<div class="vb" data-a="edit" data-id="'+v.id+'"><div class="vt">'+ty+esc(v.site)+' <span class="shb" data-a="shist" data-id="'+v.id+'" title="سجل الموقع">🕘</span></div>'+(sub.length?'<div class="vs">'+esc(sub.join(' · '))+'</div>':'')+'</div></div>';
 }
 function ringHtml(pct){var c=2*Math.PI*40,o=c*(1-pct/100);
   return '<div class="ring"><svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="48" cy="48" r="40" fill="none" stroke="var(--brand)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+o.toFixed(1)+'"/></svg><b>'+pct+'%</b></div>';}
@@ -395,7 +396,7 @@ function renderToday(){
         var sub=[];if(v.time)sub.push('🕒 '+v.time);if(v.location&&v.location!==v.site)sub.push('📝 '+v.location);if(crewTxt(v))sub.push(crewTxt(v));if(v.contractor)sub.push('المقاول: '+v.contractor);if(hasCons(v)&&v.consultant)sub.push('الاستشاري: '+v.consultant);
         var pn=(v.permits||[]).length;if(pn)sub.push('🪪 '+pn);extraList(v).forEach(function(x){sub.push(x);});
         h+='<tr class="'+(isT?'today':'')+(v.done?' done':'')+'">'+(i===0?dayCell:'')+
-          '<td class="vc" data-a="edit" data-id="'+v.id+'"><div class="vt">'+ty+esc(v.site)+'</div>'+(sub.length?'<div class="vs2">'+esc(sub.join(' · '))+'</div>':'')+(v.notes?'<div class="vs2">'+esc(v.notes)+'</div>':'')+'</td>'+
+          '<td class="vc" data-a="edit" data-id="'+v.id+'"><div class="vt">'+ty+esc(v.site)+' <span class="shb" data-a="shist" data-id="'+v.id+'" title="سجل الموقع">🕘</span></div>'+(sub.length?'<div class="vs2">'+esc(sub.join(' · '))+'</div>':'')+(v.notes?'<div class="vs2">'+esc(v.notes)+'</div>':'')+'</td>'+
           '<td class="ck"><button class="pill'+(v.done?' on':'')+'" data-a="tog" data-id="'+v.id+'">'+(v.done?'تم ✓':'لم تتم')+'</button></td></tr>';
       });
     }
@@ -717,7 +718,7 @@ function editSheet(id,w,d){
     '<label>نوع الزيارة</label><select class="in" id="etype">'+topt+'</select>'+
     '<div class="grid2"><div><label>الأسبوع</label><select class="in" id="ew">'+wo+'</select></div><div><label>اليوم</label><select class="in" id="ed">'+dopt+'</select></div></div>'+
     '<div class="mut" id="edate" style="margin-top:6px"></div>'+
-    '<div id="sitew" '+(isWs||isPtw?'hidden':'')+'><label>الموقع</label><input class="in" id="es" value="'+esc(v?v.site:'')+'" placeholder="مثال: القنفذة"></div>'+
+    '<div id="sitew" '+(isWs||isPtw?'hidden':'')+'><label>الموقع</label><input class="in" id="es" list="eslist" autocomplete="off" value="'+esc(v?v.site:'')+'" placeholder="مثال: القنفذة"><datalist id="eslist">'+siteOpts()+'</datalist></div>'+
     '<label id="eloclbl"'+(isWs||isPtw?' hidden':'')+'>'+(isWs?'نوع الورشة':'وصف المهمة')+'</label><textarea class="in" id="eloc" rows="2"'+(isWs||isPtw?' hidden':'')+' placeholder="'+(isWs?'اكتب نوع الورشة':'اكتب وصف المهمة')+'">'+esc(v?v.location||'':'')+'</textarea>'+
     '<label>اسم المقاول</label><input class="in" id="econ" list="econlist" autocomplete="off" value="'+esc(v?v.contractor||'':'')+'" placeholder="اختياري">'+
     '<div id="wkw" '+(isWs?'':'hidden')+'><div class="grid2"><div><label>عدد موظفي الشركة / No. of Employees</label><input class="in" type="number" min="0" inputmode="numeric" id="estaff" value="'+esc(v&&v.staff!=null?v.staff:'')+'"></div><div><label>عدد موظفي المقاول / No. of Contractors</label><input class="in" type="number" min="0" inputmode="numeric" id="ecrew" value="'+esc(v&&v.crew!=null?v.crew:'')+'"></div></div></div>'+
@@ -875,6 +876,18 @@ function monthReport(){
   h+='<div class="ft">أُنشئ من مخطط الزيارات اليومية · '+esc(iso(new Date()))+'</div></body></html>';
   w.document.write(h);w.document.close();setTimeout(function(){try{w.focus();w.print();}catch(e){}},700);toast('اختر «حفظ كـ PDF» من نافذة الطباعة');
 }
+function siteKey(s){return String(s||'').replace(/\s+/g,' ').trim().toLowerCase();}
+function siteOpts(){var seen={},a=[];S.visits.forEach(function(v){var n=String(v.site||'').replace(/\s+/g,' ').trim(),k=siteKey(n);if(n&&!seen[k]){seen[k]=1;a.push(n);}});a.sort();return a.map(function(n){return '<option value="'+esc(n)+'">';}).join('');}
+function siteHistory(id){
+  var v0=S.visits.filter(function(x){return x.id===id;})[0];if(!v0)return;
+  var k=siteKey(v0.site),dt=function(v){return iso(dateOf(v.week,v.day));};
+  var L=S.visits.filter(function(x){return siteKey(x.site)===k;}).sort(function(a,b){var da=dt(a),db=dt(b);return da<db?1:(da>db?-1:0);});
+  var dn=L.filter(function(x){return x.done;}),pos=L.filter(function(x){return x.result==='pos';}).length,neg=L.filter(function(x){return x.result==='neg';}).length;
+  var box=function(l,n){return '<div class="emp" style="display:block;margin:0"><div class="mut">'+l+'</div><b style="font-size:20px">'+n+'</b></div>';};
+  var rows=L.slice(0,40).map(function(v){var sub=[TYPES[v.type]||'',v.contractor||'',resTxt(v.result),v.done?'تمت':'لم تتم'].filter(Boolean).join(' · ');return '<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="grow"><b>'+esc(dt(v))+'</b><div class="mut">'+esc(sub)+'</div></div></div>';}).join('');
+  sheet('<h3>🕘 سجل الموقع</h3><p><b>'+esc(v0.site||'')+'</b></p><div class="grid2">'+box('عدد الزيارات',L.length)+box('المنفذة',dn.length)+box('آخر زيارة منفذة',dn.length?dt(dn[0]):'—')+box('إيجابية / سلبية',pos+' / '+neg)+'</div><div style="margin-top:10px;max-height:46vh;overflow:auto">'+rows+'</div><button class="btn sec block" style="margin-top:10px" id="shx">إغلاق</button>');
+  $('#shx').onclick=closeSheet;
+}
 function exportTemplate(){
   var rows=[['الأسبوع','اليوم','نوع الزيارة','الموقع / الزيارة','وصف المهمة','المقاول','الاستشاري','نتيجة الزيارة'].map(tr)];
   for(var w=1;w<=52;w++)ORD.forEach(function(d){rows.push(['W'+w,DAYS[d],'','','','','','']);});
@@ -975,6 +988,7 @@ document.addEventListener('click',function(e){
   var a=el.dataset.a,id=el.dataset.id;
   if(a==='lang'){I18N.setLang(I18N.lang()==='en'?'ar':'en');return;}if(a==='usage'){if(!(USER&&USER.emp==='101010')||!isMgr()||!cloudOn())return;var ub=el,uo=$('#usageout');ub.disabled=true;ub.textContent='جارٍ الحساب…';cloud.usageStats().then(function(r){var LIM=1073741824,mb=function(x){return (x/1048576).toFixed(1);},tot=r.photoBytes+r.stateBytes,pc=Math.min(100,tot*100/LIM),col=pc>=90?'#c62828':(pc>=70?'#f9a825':'#2e7d32'),left=Math.max(0,LIM-tot),fit=r.avgPhoto?Math.floor(left/r.avgPhoto):0;uo.innerHTML='<div class="sw"><div><b>الموظفون</b></div><span>'+r.emps+'</span></div><div class="sw"><div><b>الصور</b></div><span>'+r.photos+' ('+mb(r.photoBytes)+' م.ب)</span></div><div class="sw"><div><b>بيانات الزيارات</b></div><span>'+mb(r.stateBytes)+' م.ب</span></div><div class="sw"><div><b>المجموع</b></div><span>'+mb(tot)+' م.ب من 1024</span></div><div style="height:10px;border-radius:6px;background:var(--soft);margin:10px 0;overflow:hidden"><div style="height:100%;width:'+pc.toFixed(1)+'%;background:'+col+'"></div></div><p class="mut">المستخدم '+pc.toFixed(1)+'% — يتسع لنحو '+fit+' صورة أخرى بالحجم المتوسط (تقدير تقريبي).</p>';}).catch(function(){toast('تعذّر حساب الحجم');}).then(function(){ub.disabled=false;ub.textContent='احسب الحجم';});return;}if(a==='mbackup'){if(!isMgr()||!adminList){toast('انتظر تحميل الموظفين');return;}var bk={kind:'mgr-backup',date:new Date().toISOString(),employees:adminList.map(function(e){return {emp:e.emp,name:e.name,state:e.state};})};dl('نسخة-المدير-'+iso(new Date())+'.json',new Blob([JSON.stringify(bk)],{type:'application/json'}));toast('تم تجهيز النسخة ('+bk.employees.length+' موظف)');return;}
   if(a==='mrestore'){if(!isMgr()||!adminList){toast('انتظر تحميل الموظفين');return;}if(USER&&USER.demo){toast('غير متاح في العرض التجريبي');return;}$('#mfile').click();return;}
+  if(a==='shist'){siteHistory(id);return;}
   if(a==='dper'){dashP=el.dataset.p;render();return;}
   if(a==='dpull'||a==='dpullpdf'){if(!isMgr()||!adminList){toast('انتظر تحميل الموظفين');return;}exportAll(dashFilter(),dashLabel(),a==='dpullpdf');return;}
   if(a==='rpull'||a==='rpullpdf'){if(!isMgr()||!adminList){toast('انتظر تحميل الموظفين');return;}var rty=$('#rtype').value,rf=null,rl='كل-الفترة';if(rty==='week'){var rn=+$('#rweek').value;rf=function(v){return v.week===rn;};rl='W'+rn;}else if(rty==='day'){var rd=$('#rday').value;if(!rd){toast('اختر اليوم');return;}rf=function(v,st){return iso(dateOfS(st.start||S.start,v.week,v.day))===rd;};rl=rd;}else if(rty==='month'){var rm=$('#rmonth').value;if(!rm){toast('اختر الشهر');return;}rf=function(v,st){return iso(dateOfS(st.start||S.start,v.week,v.day)).slice(0,7)===rm;};rl=rm;}exportAll(rf,rl,a==='rpullpdf');return;}
