@@ -158,6 +158,7 @@ table.wt td .add{padding:8px;font-size:13px}
 .dbars{margin-top:12px;background:rgba(255,255,255,.10);border-radius:16px;padding:12px}
 .db{margin:8px 0}.db .l{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}.db .tr{height:9px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}.db .tr i{display:block;height:100%;border-radius:9px;background:#fbbf24}
 .dbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.dbtn button{border:0;border-radius:14px;padding:11px;font:inherit;font-weight:700;background:#fff;color:#0b3b4a;cursor:pointer}
+.micb{display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;border:0;border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;font-size:13px;background:var(--soft);color:var(--brand);cursor:pointer}.micb.on{background:#fee2e2;color:#b91c1c}
 .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .th{position:relative;width:76px;height:76px;border-radius:12px;overflow:hidden;background:var(--line)}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1058,6 +1059,31 @@ $('#mfile').onchange=function(e){var f=e.target.files[0];e.target.value='';if(!f
 
 window.addEventListener('online',function(){if(offBoot){location.reload();return;}if(USER&&!USER.admin&&!RO){if(dirtyOf(USER.emp))pushCloud();ppRetry();}setSync(syncState);});
 window.addEventListener('offline',function(){setSync(syncState);});
+(function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+  var cur=null;
+  function stopCur(){if(cur){try{cur.rec.stop();}catch(e){}}}
+  function addMic(el){
+    if(el.dataset.mic)return;el.dataset.mic='1';
+    var b=document.createElement('button');b.type='button';b.className='micb';b.textContent='🎤 إملاء بالصوت';
+    b.addEventListener('click',function(){
+      if(cur&&cur.btn===b){stopCur();return;}
+      stopCur();
+      var rec=new SR();rec.lang=(window.I18N&&I18N.lang()==='en')?'en-US':'ar-SA';rec.continuous=true;rec.interimResults=false;
+      var me={rec:rec,btn:b};cur=me;
+      rec.onresult=function(ev){var s='';for(var i=ev.resultIndex;i<ev.results.length;i++){if(ev.results[i].isFinal)s+=ev.results[i][0].transcript;}s=s.trim();if(!s)return;el.value=(el.value&&!/\s$/.test(el.value)?el.value+' ':el.value)+s;el.dispatchEvent(new Event('input',{bubbles:true}));};
+      rec.onerror=function(ev){var m=ev&&ev.error;if(m==='not-allowed'||m==='service-not-allowed')toast('اسمح للمتصفح باستخدام الميكروفون');else if(m==='network')toast('الإملاء بالصوت يحتاج إنترنت');else if(m==='no-speech')toast('لم أسمع صوتاً، حاول مرة أخرى');};
+      rec.onend=function(){b.classList.remove('on');b.textContent='🎤 إملاء بالصوت';if(cur===me)cur=null;};
+      try{rec.start();b.classList.add('on');b.textContent='⏹️ إيقاف (أستمع الآن…)';}catch(e){cur=null;}
+    });
+    el.insertAdjacentElement('afterend',b);el._mic=b;
+  }
+  function scan(){
+    document.querySelectorAll('textarea.in,#es,#et,#econs').forEach(function(el){addMic(el);if(el._mic){var hv=!!(el.hidden||el.closest('[hidden]'));if(el._mic.hidden!==hv)el._mic.hidden=hv;}});
+  }
+  new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+  scan();
+})();
 /* ---------- التشغيل ---------- */
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}
 I18N.onChange=function(){applyLangData();updLangBtn();render();if(!$('#gate').hidden)showGate(lastGate[0],lastGate[1]);};
