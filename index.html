@@ -482,7 +482,7 @@ function dashHtml(){
 function renderAdmin(){
   var h='',L=adminList||[],T=0,D=0,WT=0,WD=0,idle=0;
   L.forEach(function(e){var x=empStats(e);T+=x.total;D+=x.done;WT+=x.wTotal;WD+=x.wDone;if(!x.total)idle++;});
-  h+=dashHtml();h+='<div class="card"><div class="row"><h2 class="grow" style="margin:0">📊 ملخص المتابعة</h2><button class="btn sec" data-a="arefresh">تحديث</button></div>';
+  h+=dashHtml();h+=cfgAdminCard();h+='<div class="card"><div class="row"><h2 class="grow" style="margin:0">📊 ملخص المتابعة</h2><button class="btn sec" data-a="arefresh">تحديث</button></div>';
   if(adminList===null)h+='<div class="empty">جارٍ التحميل…</div>';
   else{
     h+='<div class="grid2" style="margin-top:10px"><div class="emp" style="display:block;margin:0"><div class="mut">عدد الموظفين</div><b style="font-size:22px">'+L.length+'</b></div>'+
@@ -677,7 +677,7 @@ function leaveDate(s){var d=parseIso(s);return fShort(d)+' '+d.getFullYear();}fu
 /* ---------- تبويب الأدوات ---------- */
 var LIB=null,LIBERR=false,libBusy=false,libQ='';
 function fmtSize(n){return n>=1048576?(n/1048576).toFixed(1)+' م.ب':Math.max(1,Math.round(n/1024))+' ك.ب';}
-function loadLib(){if(libBusy)return;libBusy=true;cloud.libList().then(function(l){LIB=l;LIBERR=false;}).catch(function(){LIB=[];LIBERR=true;}).then(function(){libBusy=false;if(tab==='more')render();});}
+function loadLib(){if(libBusy)return;libBusy=true;cloud.libList().then(function(l){LIB=l.filter(function(x){return !x.cfg;});LIBERR=false;}).catch(function(){LIB=[];LIBERR=true;}).then(function(){libBusy=false;if(tab==='more')render();});}
 function libItemsHtml(){var q=libQ,L=(LIB||[]).filter(function(x){return !q||((x.name||'')+' '+(x.cat||'')).toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return (a.date||'')<(b.date||'')?1:-1;});if(!L.length)return '<p class="mut">'+(LIB&&LIB.length?'لا توجد نتائج.':'المكتبة فارغة حالياً.')+'</p>';return L.map(function(x){return '<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="grow"><b>'+esc(x.name||'')+'</b><div class="mut">'+(x.cat?esc(x.cat)+' · ':'')+fmtSize(x.size||0)+(x.date?' · '+esc(leaveDate(x.date)):'')+'</div></div><button class="btn sec" data-a="libopen" data-id="'+esc(x.id)+'">فتح</button>'+(isMgr()?' <button class="btn red" data-a="libdel" data-id="'+esc(x.id)+'">حذف</button>':'')+'</div>';}).join('');}
 function libCard(){if(!cloudOn())return '';var h='<div class="card" id="libcard"><h2>📚 المكتبة'+(LIB&&LIB.length?' <span class="chip">'+LIB.length+'</span>':'')+'</h2>';if(LIB===null)h+='<p class="mut">جارٍ التحميل…</p>';else{if(LIBERR)h+='<p class="mut">تعذّر تحميل المكتبة. قد لا تكون مفعّلة بعد.</p>';h+='<input class="in" id="libq" placeholder="ابحث في المكتبة بالاسم أو التصنيف" value="'+esc(libQ)+'"><div id="liblist" style="margin-top:8px">'+libItemsHtml()+'</div>';}if(isMgr())h+='<h2 style="margin-top:14px">إضافة ملف (للمدير فقط)</h2><label>اسم الملف</label><input class="in" id="libname" placeholder="مثال: إجراءات الحفر الآمن"><label>التصنيف</label><input class="in" id="libcat" placeholder="مثال: سلامة، تقارير"><label>الملف (حتى 5 م.ب)</label><input class="in" type="file" id="libfile"><button class="btn block" style="margin-top:10px" data-a="libadd">رفع الملف</button>';return h+'</div>';}
 function renderMore(){
@@ -702,13 +702,14 @@ function renderMore(){
 /* ---------- التصيير ---------- */
 function render(){
   var app=$('#app'),y=window.scrollY;
+  if(USER&&CFGU!==USER){CFGU=USER;loadCfg();}
   if(isMgr()&&(tab==='today'||tab==='weeks'||tab==='leave'||tab==='notif'))tab='admin';
   if(RO&&tab==='more')tab='today';
   if(RO&&tab==='notif')tab='today';
   var body=tab==='today'?renderToday():(tab==='weeks'?renderWeeks():(tab==='admin'?renderAdmin():(tab==='notif'?renderNotif():(tab==='leave'?renderLeave():renderMore()))));
   if(RO&&USER&&USER.admin)body='<div class="card"><h2>⚙️ إدارة هذا الموظف</h2><label>تاريخ بداية السنة (W1) — يُفضّل يوم ثلاثاء</label><input class="in" type="date" id="mstart" value="'+esc(normStart(S.start))+'"><button class="btn block" style="margin-top:10px" data-a="mimport">📥 رفع ملف Excel أو Word لهذا الموظف</button><p class="mut" style="margin-top:8px">الملف يُضاف لهذا الموظف وحده. تظهر بياناتك للقراءة فقط عدا هذين الأمرين.</p></div>'+body;
   if(RO)body='<div class="card ro row"><div class="grow"><b>👁️ عرض بيانات: '+esc(viewEmpName)+'</b><div style="font-size:13px">للقراءة فقط — لا يمكنك التعديل</div></div><button class="btn" data-a="exitview">رجوع</button></div>'+body;
-  app.innerHTML=body;
+  body=hotBanner()+body;app.innerHTML=body;
   $('#navadmin').hidden=!isMgr();$('#outbtn').hidden=!USER;
   document.querySelector('[data-tab=today]').hidden=isMgr();document.querySelector('[data-tab=weeks]').hidden=isMgr();document.querySelector('[data-tab=leave]').hidden=isMgr();document.querySelector('[data-tab=notif]').hidden=isMgr()||RO;document.querySelector('[data-tab=more]').hidden=RO;
   document.querySelectorAll('.nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab);});
@@ -947,12 +948,27 @@ function cmpCard(){
   return h+'</div>';
 }
 function tplSel(v){var L=S.tpl||[];if(v||!L.length)return '';return '<label>📑 من قالب محفوظ</label><select class="in" id="etpl"><option value="">— بدون قالب —</option>'+L.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>';}).join('')+'</select>';}
+var CFG={contacts:[],hot:null},CFGU=null;
+try{var c0=JSON.parse(localStorage.getItem('vp-cfg')||'null');if(c0)CFG=Object.assign(CFG,c0);}catch(e){}
+function loadCfg(){if(!cloud||!cloud.libList)return;cloud.libList().then(function(l){var c=(l||[]).filter(function(x){return x.cfg;}).sort(function(a,b){return (a.date||'')<(b.date||'')?1:-1;})[0];if(c){try{var o=JSON.parse(c.json);CFG={contacts:o.contacts||[],hot:o.hot||null};localStorage.setItem('vp-cfg',JSON.stringify(CFG));}catch(e){}}render();}).catch(function(){});}
+function saveCfg(){if(!cloud||!cloud.libAdd){toast('يلزم اتصال بالإنترنت');return;}var json=JSON.stringify(CFG);try{localStorage.setItem('vp-cfg',json);}catch(e){}cloud.libList().then(function(l){var old=(l||[]).filter(function(x){return x.cfg;});return cloud.libAdd({cfg:1,name:'__cfg',date:new Date().toISOString(),json:json},'').then(function(){return Promise.all(old.map(function(x){return cloud.libDel(x.id);}));});}).then(function(){toast('تم الحفظ ✓ ويظهر للجميع');render();}).catch(function(){toast('تعذر الحفظ — تأكد من الإنترنت ومن حساب المدير');});}
+function fmtD(s){return String(s||'').split('-').reverse().join('/');}
+function hotActive(){var h=CFG.hot;if(!h||!h.from||!h.to)return false;var n=iso(new Date());return h.from<=n&&n<=h.to;}
+function hotBanner(){if(!hotActive())return '';var h=CFG.hot;return '<div class="card" style="background:#fff1e6;border:2px solid #ea580c;color:#9a3412"><h2 style="color:#c2410c;margin:0 0 6px">🔥 فترة العمل الحار</h2><div><b>من '+fmtD(h.from)+' إلى '+fmtD(h.to)+'</b></div>'+(h.note?'<div style="margin-top:6px">'+esc(h.note)+'</div>':'')+'</div>';}
 function contactsCard(){
-  var L=S.contacts||[],h='<div class="card"><h2>📞 أرقام التواصل'+(L.length?' <span class="chip">'+L.length+'</span>':'')+'</h2><p class="mut">دليل أرقام مهمة (المدير، الإسعاف، أمن المحطة، المقاولين). اضغط «اتصال» للاتصال مباشرة.</p>';
-  if(!L.length)h+='<p class="mut">لا توجد أرقام بعد.</p>';
-  L.forEach(function(x){var tel=String(x.phone||'').replace(/[^0-9+]/g,'');h+='<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="grow"><b>'+esc(x.name)+'</b><div class="mut" dir="ltr" style="text-align:right">'+esc(x.phone)+'</div></div><a class="btn" href="tel:'+esc(tel)+'" style="text-decoration:none">📞 اتصال</a>'+(RO?'':'<button class="btn red" data-a="cdel" data-id="'+esc(x.id)+'">حذف</button>')+'</div>';});
-  if(!RO)h+='<label>الاسم</label><input class="in" id="cname" placeholder="مثال: الإسعاف"><label>رقم الجوال</label><input class="in" id="cphone" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx"><button class="btn block" data-a="cadd">➕ إضافة الرقم</button>';
+  var L=CFG.contacts||[];if(!L.length)return '';
+  var h='<div class="card"><h2>📞 أرقام التواصل <span class="chip">'+L.length+'</span></h2>';
+  L.forEach(function(x){var tel=String(x.phone||'').replace(/[^0-9+]/g,'');h+='<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="grow"><b>'+esc(x.name)+'</b><div class="mut" dir="ltr" style="text-align:right">'+esc(x.phone)+'</div></div><a class="btn" href="tel:'+esc(tel)+'" style="text-decoration:none">📞 اتصال</a></div>';});
   return h+'</div>';
+}
+function cfgAdminCard(){
+  if(!isMgr())return '';
+  var L=CFG.contacts||[],H=CFG.hot||{},h='<div class="card"><h2>📞 أرقام التواصل (تظهر لكل الموظفين)</h2>';
+  if(!L.length)h+='<p class="mut">لا توجد أرقام بعد.</p>';
+  L.forEach(function(x){h+='<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="grow"><b>'+esc(x.name)+'</b><div class="mut" dir="ltr" style="text-align:right">'+esc(x.phone)+'</div></div><button class="btn red" data-a="ccdel" data-id="'+esc(x.id)+'">حذف</button></div>';});
+  h+='<label>الاسم</label><input class="in" id="ccn" placeholder="مثال: الإسعاف"><label>رقم الجوال</label><input class="in" id="ccp" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx"><button class="btn block" data-a="ccadd">➕ إضافة الرقم</button></div>';
+  h+='<div class="card"><h2>🔥 فترة العمل الحار</h2><p class="mut">حدد بداية الفترة ونهايتها، ويظهر تنبيه أعلى التطبيق لكل الموظفين طوال الفترة.</p><label>تاريخ البداية</label><input class="in" type="date" id="hfrom" value="'+esc(H.from||'')+'"><label>تاريخ النهاية</label><input class="in" type="date" id="hto" value="'+esc(H.to||'')+'"><label>نص التنبيه</label><textarea class="in" id="hnote" rows="3">'+esc(H.note||'بدأت فترة العمل الحار: يُوقف العمل في الأماكن المكشوفة عند الساعة 12:00 ظهراً.')+'</textarea><button class="btn block" data-a="hotsave">💾 حفظ الفترة</button>'+(H.from?'<button class="btn red block" style="margin-top:8px" data-a="hotclear">إلغاء الفترة</button>':'')+'</div>';
+  return h;
 }
 function tplCard(){
   var L=S.tpl||[],h='<div class="card"><h2>📑 قوالب الزيارة'+(L.length?' <span class="chip">'+L.length+'</span>':'')+'</h2><p class="mut">احفظ الزيارة المتكررة كقالب من شاشة تعديل الزيارة (زر «حفظ كقالب»). عند إضافة زيارة جديدة تختار القالب فتمتلئ الخانات.</p>';
@@ -1075,8 +1091,10 @@ document.addEventListener('click',function(e){
   var a=el.dataset.a,id=el.dataset.id;
   if(a==='lang'){I18N.setLang(I18N.lang()==='en'?'ar':'en');return;}if(a==='usage'){if(!(USER&&USER.emp==='101010')||!isMgr()||!cloudOn())return;var ub=el,uo=$('#usageout');ub.disabled=true;ub.textContent='جارٍ الحساب…';cloud.usageStats().then(function(r){var LIM=1073741824,mb=function(x){return (x/1048576).toFixed(1);},tot=r.photoBytes+r.stateBytes,pc=Math.min(100,tot*100/LIM),col=pc>=90?'#c62828':(pc>=70?'#f9a825':'#2e7d32'),left=Math.max(0,LIM-tot),fit=r.avgPhoto?Math.floor(left/r.avgPhoto):0;uo.innerHTML='<div class="sw"><div><b>الموظفون</b></div><span>'+r.emps+'</span></div><div class="sw"><div><b>الصور</b></div><span>'+r.photos+' ('+mb(r.photoBytes)+' م.ب)</span></div><div class="sw"><div><b>بيانات الزيارات</b></div><span>'+mb(r.stateBytes)+' م.ب</span></div><div class="sw"><div><b>المجموع</b></div><span>'+mb(tot)+' م.ب من 1024</span></div><div style="height:10px;border-radius:6px;background:var(--soft);margin:10px 0;overflow:hidden"><div style="height:100%;width:'+pc.toFixed(1)+'%;background:'+col+'"></div></div><p class="mut">المستخدم '+pc.toFixed(1)+'% — يتسع لنحو '+fit+' صورة أخرى بالحجم المتوسط (تقدير تقريبي).</p>';}).catch(function(){toast('تعذّر حساب الحجم');}).then(function(){ub.disabled=false;ub.textContent='احسب الحجم';});return;}if(a==='mbackup'){if(!isMgr()||!adminList){toast('انتظر تحميل الموظفين');return;}var bk={kind:'mgr-backup',date:new Date().toISOString(),employees:adminList.map(function(e){return {emp:e.emp,name:e.name,state:e.state};})};dl('نسخة-المدير-'+iso(new Date())+'.json',new Blob([JSON.stringify(bk)],{type:'application/json'}));toast('تم تجهيز النسخة ('+bk.employees.length+' موظف)');return;}
   if(a==='mrestore'){if(!isMgr()||!adminList){toast('انتظر تحميل الموظفين');return;}if(USER&&USER.demo){toast('غير متاح في العرض التجريبي');return;}$('#mfile').click();return;}
-  if(a==='cadd'){var cn=($('#cname').value||'').trim(),cp=($('#cphone').value||'').trim();if(!cn||!/[0-9]{3,}/.test(cp)){toast('اكتب الاسم ورقماً صحيحاً');return;}S.contacts=S.contacts||[];S.contacts.push({id:uid(),name:cn,phone:cp});save();render();toast('تمت إضافة الرقم ✓');return;}
-  if(a==='cdel'){S.contacts=(S.contacts||[]).filter(function(x){return x.id!==id;});save();render();return;}
+  if(a==='ccadd'){var cn=($('#ccn').value||'').trim(),cp=($('#ccp').value||'').trim();if(!cn||!/[0-9]{3,}/.test(cp)){toast('اكتب الاسم ورقماً صحيحاً');return;}CFG.contacts=(CFG.contacts||[]).concat([{id:uid(),name:cn,phone:cp}]);saveCfg();return;}
+  if(a==='ccdel'){CFG.contacts=(CFG.contacts||[]).filter(function(x){return x.id!==id;});saveCfg();return;}
+  if(a==='hotsave'){var hf=$('#hfrom').value,ht=$('#hto').value;if(!hf||!ht||ht<hf){toast('حدد تاريخ بداية ونهاية صحيحين');return;}CFG.hot={from:hf,to:ht,note:($('#hnote').value||'').trim()};saveCfg();return;}
+  if(a==='hotclear'){CFG.hot=null;saveCfg();return;}
   if(a==='tpldel'){S.tpl=(S.tpl||[]).filter(function(x){return x.id!==id;});save();render();return;}
   if(a==='vshare'){shareVisit(id);return;}
   if(a==='shist'){siteHistory(id);return;}
