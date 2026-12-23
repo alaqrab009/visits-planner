@@ -648,7 +648,6 @@ function leaveDate(s){var d=parseIso(s);return fShort(d)+' '+d.getFullYear();}fu
     '<p class="mut" style="margin-top:8px">الإشعار اليومي يعمل عندما تكون صفحة الموقع مفتوحة في المتصفح وقت التذكير. للتذكير المضمون حتى والموقع مغلق تماماً: نزّل ملف التقويم (.ics) وافتحه على جوالك فتُضاف كل الزيارات مع تنبيه يومي.</p></div>';
   h+=installCard();
   if(window.ALLOW_DEMO&&!(cloud&&cloud.enabled)&&!USER)h+='<div class="card"><h2>👁️ معاينة شاشة المدير</h2><p class="mut">لترى كيف يتابع المدير الموظفين، ببيانات تجريبية لا تمس بياناتك.</p><button class="btn block" data-a="demoon">فتح العرض التجريبي</button></div>';
-  if(cloudOn())h+='<div class="card row"><div class="av" style="width:46px;height:46px;border-radius:14px;background:var(--soft);color:var(--brand);font-weight:800;display:flex;align-items:center;justify-content:center">👤</div><div class="grow"><b>'+esc(USER.name||'')+'</b><div class="mut">الرقم الوظيفي: '+esc(USER.emp)+'</div></div><button class="btn sec" data-a="logout">تسجيل خروج</button></div>';
   return h;
 }
 
