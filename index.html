@@ -357,7 +357,7 @@ function visitHtml(v,showDate){
   if(v.notes)sub.push(v.notes);
   var ty=TYPES[v.type]?'<span class="badge t-'+v.type+'">'+TYPES[v.type]+'</span>':'';
   return '<div class="v'+(v.done?' done':'')+'"><button class="chk" data-a="tog" data-id="'+v.id+'" aria-label="تم">✓</button>'+
-    '<div class="vb" data-a="edit" data-id="'+v.id+'"><div class="vt">'+ty+esc(v.site)+' <span class="shb" data-a="shist" data-id="'+v.id+'" title="سجل الموقع">🕘</span></div>'+(sub.length?'<div class="vs">'+esc(sub.join(' · '))+'</div>':'')+'</div></div>';
+    '<div class="vb" data-a="edit" data-id="'+v.id+'"><div class="vt">'+ty+esc(v.site)+' <span class="shb" data-a="shist" data-id="'+v.id+'" title="سجل الموقع">🕘</span> <span class="shb" data-a="vshare" data-id="'+v.id+'" title="مشاركة">📤</span></div>'+(sub.length?'<div class="vs">'+esc(sub.join(' · '))+'</div>':'')+'</div></div>';
 }
 function ringHtml(pct){var c=2*Math.PI*40,o=c*(1-pct/100);
   return '<div class="ring"><svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="48" cy="48" r="40" fill="none" stroke="var(--brand)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+o.toFixed(1)+'"/></svg><b>'+pct+'%</b></div>';}
@@ -396,7 +396,7 @@ function renderToday(){
         var sub=[];if(v.time)sub.push('🕒 '+v.time);if(v.location&&v.location!==v.site)sub.push('📝 '+v.location);if(crewTxt(v))sub.push(crewTxt(v));if(v.contractor)sub.push('المقاول: '+v.contractor);if(hasCons(v)&&v.consultant)sub.push('الاستشاري: '+v.consultant);
         var pn=(v.permits||[]).length;if(pn)sub.push('🪪 '+pn);extraList(v).forEach(function(x){sub.push(x);});
         h+='<tr class="'+(isT?'today':'')+(v.done?' done':'')+'">'+(i===0?dayCell:'')+
-          '<td class="vc" data-a="edit" data-id="'+v.id+'"><div class="vt">'+ty+esc(v.site)+' <span class="shb" data-a="shist" data-id="'+v.id+'" title="سجل الموقع">🕘</span></div>'+(sub.length?'<div class="vs2">'+esc(sub.join(' · '))+'</div>':'')+(v.notes?'<div class="vs2">'+esc(v.notes)+'</div>':'')+'</td>'+
+          '<td class="vc" data-a="edit" data-id="'+v.id+'"><div class="vt">'+ty+esc(v.site)+' <span class="shb" data-a="shist" data-id="'+v.id+'" title="سجل الموقع">🕘</span> <span class="shb" data-a="vshare" data-id="'+v.id+'" title="مشاركة">📤</span></div>'+(sub.length?'<div class="vs2">'+esc(sub.join(' · '))+'</div>':'')+(v.notes?'<div class="vs2">'+esc(v.notes)+'</div>':'')+'</td>'+
           '<td class="ck"><button class="pill'+(v.done?' on':'')+'" data-a="tog" data-id="'+v.id+'">'+(v.done?'تم ✓':'لم تتم')+'</button></td></tr>';
       });
     }
@@ -888,6 +888,24 @@ function siteHistory(id){
   sheet('<h3>🕘 سجل الموقع</h3><p><b>'+esc(v0.site||'')+'</b></p><div class="grid2">'+box('عدد الزيارات',L.length)+box('المنفذة',dn.length)+box('آخر زيارة منفذة',dn.length?dt(dn[0]):'—')+box('إيجابية / سلبية',pos+' / '+neg)+'</div><div style="margin-top:10px;max-height:46vh;overflow:auto">'+rows+'</div><button class="btn sec block" style="margin-top:10px" id="shx">إغلاق</button>');
   $('#shx').onclick=closeSheet;
 }
+function shareVisit(id){
+  var v=S.visits.filter(function(x){return x.id===id;})[0];if(!v)return;
+  var nm=(RO?viewEmpName:(USER&&USER.name))||'',L=[];
+  L.push('📋 *زيارة: '+(v.site||'')+'*');
+  L.push('📅 التاريخ: '+iso(dateOf(v.week,v.day))+' ('+DAYS[v.day]+')');
+  L.push('🔖 النوع: '+(TYPES[v.type]||''));
+  if(v.location)L.push('📝 الوصف: '+v.location);
+  if(v.contractor)L.push('🏗️ المقاول: '+v.contractor);
+  if(hasCons(v)&&v.consultant)L.push('🧑‍💼 الاستشاري: '+v.consultant);
+  if(v.result)L.push('📊 النتيجة: '+resTxt(v.result));
+  if(v.notes)L.push('💬 ملاحظات: '+v.notes);
+  L.push('✔️ الحالة: '+(v.done?'تمت':'لم تتم بعد'));
+  if(nm)L.push('— '+nm);
+  var txt=L.join('\n'),url='https://wa.me/?text='+encodeURIComponent(txt);
+  if(navigator.share){navigator.share({title:'زيارة: '+(v.site||''),text:txt}).catch(function(){});return;}
+  var w=null;try{w=window.open(url,'_blank');}catch(e){}
+  if(!w)location.href=url;
+}
 function exportTemplate(){
   var rows=[['الأسبوع','اليوم','نوع الزيارة','الموقع / الزيارة','وصف المهمة','المقاول','الاستشاري','نتيجة الزيارة'].map(tr)];
   for(var w=1;w<=52;w++)ORD.forEach(function(d){rows.push(['W'+w,DAYS[d],'','','','','','']);});
@@ -988,6 +1006,7 @@ document.addEventListener('click',function(e){
   var a=el.dataset.a,id=el.dataset.id;
   if(a==='lang'){I18N.setLang(I18N.lang()==='en'?'ar':'en');return;}if(a==='usage'){if(!(USER&&USER.emp==='101010')||!isMgr()||!cloudOn())return;var ub=el,uo=$('#usageout');ub.disabled=true;ub.textContent='جارٍ الحساب…';cloud.usageStats().then(function(r){var LIM=1073741824,mb=function(x){return (x/1048576).toFixed(1);},tot=r.photoBytes+r.stateBytes,pc=Math.min(100,tot*100/LIM),col=pc>=90?'#c62828':(pc>=70?'#f9a825':'#2e7d32'),left=Math.max(0,LIM-tot),fit=r.avgPhoto?Math.floor(left/r.avgPhoto):0;uo.innerHTML='<div class="sw"><div><b>الموظفون</b></div><span>'+r.emps+'</span></div><div class="sw"><div><b>الصور</b></div><span>'+r.photos+' ('+mb(r.photoBytes)+' م.ب)</span></div><div class="sw"><div><b>بيانات الزيارات</b></div><span>'+mb(r.stateBytes)+' م.ب</span></div><div class="sw"><div><b>المجموع</b></div><span>'+mb(tot)+' م.ب من 1024</span></div><div style="height:10px;border-radius:6px;background:var(--soft);margin:10px 0;overflow:hidden"><div style="height:100%;width:'+pc.toFixed(1)+'%;background:'+col+'"></div></div><p class="mut">المستخدم '+pc.toFixed(1)+'% — يتسع لنحو '+fit+' صورة أخرى بالحجم المتوسط (تقدير تقريبي).</p>';}).catch(function(){toast('تعذّر حساب الحجم');}).then(function(){ub.disabled=false;ub.textContent='احسب الحجم';});return;}if(a==='mbackup'){if(!isMgr()||!adminList){toast('انتظر تحميل الموظفين');return;}var bk={kind:'mgr-backup',date:new Date().toISOString(),employees:adminList.map(function(e){return {emp:e.emp,name:e.name,state:e.state};})};dl('نسخة-المدير-'+iso(new Date())+'.json',new Blob([JSON.stringify(bk)],{type:'application/json'}));toast('تم تجهيز النسخة ('+bk.employees.length+' موظف)');return;}
   if(a==='mrestore'){if(!isMgr()||!adminList){toast('انتظر تحميل الموظفين');return;}if(USER&&USER.demo){toast('غير متاح في العرض التجريبي');return;}$('#mfile').click();return;}
+  if(a==='vshare'){shareVisit(id);return;}
   if(a==='shist'){siteHistory(id);return;}
   if(a==='dper'){dashP=el.dataset.p;render();return;}
   if(a==='dpull'||a==='dpullpdf'){if(!isMgr()||!adminList){toast('انتظر تحميل الموظفين');return;}exportAll(dashFilter(),dashLabel(),a==='dpullpdf');return;}
