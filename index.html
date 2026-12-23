@@ -147,6 +147,17 @@ table.wt td .add{padding:8px;font-size:13px}
 .pill.on{background:var(--ok);color:#fff}
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800;margin-inline-end:6px;vertical-align:middle}
 .t-tour{background:#dbeafe;color:#1d4ed8}.t-bbc{background:#fce7f3;color:#be185d}.t-safety{background:#dcfce7;color:#15803d}.t-workshop{background:#fef3c7;color:#b45309}.t-ptw{background:#e0f2fe;color:#0369a1}.t-hq{background:#ede9fe;color:#6d28d9}.t-warehouse{background:#ffedd5;color:#c2410c}
+.dash{background:linear-gradient(135deg,#0b3b4a,#0f766e);color:#fff;border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.dash h2{margin:0;color:#fff;font-size:18px}.dash .sub{opacity:.8;font-size:12px;margin-top:2px}
+.dper{display:flex;gap:6px;margin:12px 0}.dper button{flex:1;border:0;border-radius:12px;padding:8px 4px;font:inherit;font-weight:700;font-size:13px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}.dper button.on{background:#fff;color:#0b3b4a}
+.dhero{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.10);border-radius:18px;padding:12px}
+.dhero svg{flex:none}.dhero .big{font-size:30px;font-weight:800;line-height:1}.dhero .lbl{opacity:.85;font-size:13px;margin-top:4px}
+.dtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.dt{background:rgba(255,255,255,.12);border-radius:16px;padding:12px}.dt b{display:block;font-size:26px;line-height:1.1}.dt span{font-size:12px;opacity:.9}
+.dt.g{background:rgba(34,197,94,.28)}.dt.r{background:rgba(239,68,68,.30)}.dt.a{background:rgba(245,158,11,.30)}.dt.s{background:rgba(56,189,248,.28)}
+.dbars{margin-top:12px;background:rgba(255,255,255,.10);border-radius:16px;padding:12px}
+.db{margin:8px 0}.db .l{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}.db .tr{height:9px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}.db .tr i{display:block;height:100%;border-radius:9px;background:#fbbf24}
+.dbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.dbtn button{border:0;border-radius:14px;padding:11px;font:inherit;font-weight:700;background:#fff;color:#0b3b4a;cursor:pointer}
 .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .th{position:relative;width:76px;height:76px;border-radius:12px;overflow:hidden;background:var(--line)}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -415,10 +426,28 @@ function empStats(e){
   var wv=cw?vs.filter(function(v){return v.week===cw;}):[],wd=wv.filter(function(v){return v.done;}).length;
   return {total:vs.length,done:dn,cw:cw,wTotal:wv.length,wDone:wd,pct:vs.length?Math.round(dn*100/vs.length):0};
 }
+var dashP='week';
+function dashFilter(){var td=iso(new Date());if(dashP==='all')return null;if(dashP==='day')return function(v,st){return iso(dateOfS(st.start||S.start,v.week,v.day))===td;};return function(v,st){return v.week===weekOfEmp(st);};}
+function dashLabel(){return dashP==='day'?iso(new Date()):(dashP==='week'?'هذا-الأسبوع':'كل-الفترة');}
+function dashHtml(){
+  if(adminList===null)return '';
+  var f=dashFilter(),n={tot:0,done:0,pos:0,neg:0},by={};
+  TYPE_KEYS.forEach(function(k){by[k]={t:0,d:0};});
+  adminList.forEach(function(e){var st=e.state||{start:S.start,visits:[]};(st.visits||[]).forEach(function(v){if(f&&!f(v,st))return;var b=by[v.type||'tour'];if(!b)return;n.tot++;b.t++;if(v.done){n.done++;b.d++;}if(v.result==='pos')n.pos++;else if(v.result==='neg')n.neg++;});});
+  var pct=n.tot?Math.round(n.done*100/n.tot):0,C=2*Math.PI*44,dash=(C*pct/100).toFixed(1);
+  var per=[['day','اليوم'],['week','هذا الأسبوع'],['all','كل الفترة']].map(function(p){return '<button data-a="dper" data-p="'+p[0]+'"'+(dashP===p[0]?' class="on"':'')+'>'+p[1]+'</button>';}).join('');
+  var h='<div class="dash"><h2>🏛️ لوحة المؤشرات العامة</h2><div class="sub">أرقام كل الموظفين مجتمعة</div><div class="dper">'+per+'</div>';
+  h+='<div class="dhero"><svg width="104" height="104" viewBox="0 0 104 104"><circle cx="52" cy="52" r="44" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="10"/><circle cx="52" cy="52" r="44" fill="none" stroke="#fbbf24" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+dash+' '+C.toFixed(1)+'" transform="rotate(-90 52 52)"/><text x="52" y="58" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">'+pct+'%</text></svg><div><div class="big">'+n.done+' <span style="font-size:16px;opacity:.8">من '+n.tot+'</span></div><div class="lbl">زيارة تمّ تنفيذها</div></div></div>';
+  h+='<div class="dtiles"><div class="dt g"><b>'+n.pos+'</b><span>✅ ملاحظات إيجابية</span></div><div class="dt r"><b>'+n.neg+'</b><span>⚠️ ملاحظات سلبية</span></div><div class="dt a"><b>'+by.workshop.d+'</b><span>🛠️ ورش عمل منفذة</span></div><div class="dt s"><b>'+by.ptw.d+'</b><span>📄 تصاريح عمل PTW</span></div></div>';
+  var bars='';TYPE_KEYS.forEach(function(k){var b=by[k];if(!b.t)return;bars+='<div class="db"><div class="l"><span>'+esc(TYPES_AR[k])+'</span><span>'+b.d+' / '+b.t+'</span></div><div class="tr"><i style="width:'+Math.round(b.d*100/b.t)+'%"></i></div></div>';});
+  h+='<div class="dbars"><b style="font-size:13px">توزيع الزيارات حسب النوع</b>'+(bars||'<div class="sub" style="margin-top:8px">لا توجد زيارات في هذه الفترة</div>')+'</div>';
+  h+='<div class="dbtn"><button data-a="dpull">⬇️ سحب التقرير (Excel)</button><button data-a="dpullpdf">⬇️ سحب التقرير (PDF)</button></div></div>';
+  return h;
+}
 function renderAdmin(){
   var h='',L=adminList||[],T=0,D=0,WT=0,WD=0,idle=0;
   L.forEach(function(e){var x=empStats(e);T+=x.total;D+=x.done;WT+=x.wTotal;WD+=x.wDone;if(!x.total)idle++;});
-  h+='<div class="card"><div class="row"><h2 class="grow" style="margin:0">📊 ملخص المتابعة</h2><button class="btn sec" data-a="arefresh">تحديث</button></div>';
+  h+=dashHtml();h+='<div class="card"><div class="row"><h2 class="grow" style="margin:0">📊 ملخص المتابعة</h2><button class="btn sec" data-a="arefresh">تحديث</button></div>';
   if(adminList===null)h+='<div class="empty">جارٍ التحميل…</div>';
   else{
     h+='<div class="grid2" style="margin-top:10px"><div class="emp" style="display:block;margin:0"><div class="mut">عدد الموظفين</div><b style="font-size:22px">'+L.length+'</b></div>'+
@@ -909,6 +938,8 @@ document.addEventListener('click',function(e){
   var a=el.dataset.a,id=el.dataset.id;
   if(a==='lang'){I18N.setLang(I18N.lang()==='en'?'ar':'en');return;}if(a==='usage'){if(!(USER&&USER.emp==='101010')||!isMgr()||!cloudOn())return;var ub=el,uo=$('#usageout');ub.disabled=true;ub.textContent='جارٍ الحساب…';cloud.usageStats().then(function(r){var LIM=1073741824,mb=function(x){return (x/1048576).toFixed(1);},tot=r.photoBytes+r.stateBytes,pc=Math.min(100,tot*100/LIM),col=pc>=90?'#c62828':(pc>=70?'#f9a825':'#2e7d32'),left=Math.max(0,LIM-tot),fit=r.avgPhoto?Math.floor(left/r.avgPhoto):0;uo.innerHTML='<div class="sw"><div><b>الموظفون</b></div><span>'+r.emps+'</span></div><div class="sw"><div><b>الصور</b></div><span>'+r.photos+' ('+mb(r.photoBytes)+' م.ب)</span></div><div class="sw"><div><b>بيانات الزيارات</b></div><span>'+mb(r.stateBytes)+' م.ب</span></div><div class="sw"><div><b>المجموع</b></div><span>'+mb(tot)+' م.ب من 1024</span></div><div style="height:10px;border-radius:6px;background:var(--soft);margin:10px 0;overflow:hidden"><div style="height:100%;width:'+pc.toFixed(1)+'%;background:'+col+'"></div></div><p class="mut">المستخدم '+pc.toFixed(1)+'% — يتسع لنحو '+fit+' صورة أخرى بالحجم المتوسط (تقدير تقريبي).</p>';}).catch(function(){toast('تعذّر حساب الحجم');}).then(function(){ub.disabled=false;ub.textContent='احسب الحجم';});return;}if(a==='mbackup'){if(!isMgr()||!adminList){toast('انتظر تحميل الموظفين');return;}var bk={kind:'mgr-backup',date:new Date().toISOString(),employees:adminList.map(function(e){return {emp:e.emp,name:e.name,state:e.state};})};dl('نسخة-المدير-'+iso(new Date())+'.json',new Blob([JSON.stringify(bk)],{type:'application/json'}));toast('تم تجهيز النسخة ('+bk.employees.length+' موظف)');return;}
   if(a==='mrestore'){if(!isMgr()||!adminList){toast('انتظر تحميل الموظفين');return;}if(USER&&USER.demo){toast('غير متاح في العرض التجريبي');return;}$('#mfile').click();return;}
+  if(a==='dper'){dashP=el.dataset.p;render();return;}
+  if(a==='dpull'||a==='dpullpdf'){if(!isMgr()||!adminList){toast('انتظر تحميل الموظفين');return;}exportAll(dashFilter(),dashLabel(),a==='dpullpdf');return;}
   if(a==='rpull'||a==='rpullpdf'){if(!isMgr()||!adminList){toast('انتظر تحميل الموظفين');return;}var rty=$('#rtype').value,rf=null,rl='كل-الفترة';if(rty==='week'){var rn=+$('#rweek').value;rf=function(v){return v.week===rn;};rl='W'+rn;}else if(rty==='day'){var rd=$('#rday').value;if(!rd){toast('اختر اليوم');return;}rf=function(v,st){return iso(dateOfS(st.start||S.start,v.week,v.day))===rd;};rl=rd;}else if(rty==='month'){var rm=$('#rmonth').value;if(!rm){toast('اختر الشهر');return;}rf=function(v,st){return iso(dateOfS(st.start||S.start,v.week,v.day)).slice(0,7)===rm;};rl=rm;}exportAll(rf,rl,a==='rpullpdf');return;}
   if(a==='leaveics'){var lv=(S.leaves||[]).filter(function(x){return x.id===id;})[0];if(!lv)return;var cd=function(t){return t.replace(/-/g,'');},en=iso(addDays(parseIso(lv.to),1)),st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',ttl='إجازة'+(lv.note?' - '+lv.note:'');var ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//visits-planner//AR','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+lv.id+'@visits-planner','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+cd(lv.from),'DTEND;VALUE=DATE:'+cd(en),'SUMMARY:'+ttl,'TRANSP:OPAQUE','END:VEVENT','END:VCALENDAR'].join('\r\n');dl('leave-'+lv.from+'.ics',new Blob([ics],{type:'text/calendar;charset=utf-8'}));toast('افتح الملف لإضافة الإجازة إلى تقويم الجوال');return;}
 if(a==='libopen'){var lo=(LIB||[]).filter(function(x){return x.id===id;})[0];if(!lo)return;toast('جارٍ فتح الملف…');cloud.libGet(id).then(function(b){dl(lo.fname||lo.name,b);}).catch(function(){toast('تعذّر فتح الملف');});return;}
