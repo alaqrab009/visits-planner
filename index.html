@@ -661,7 +661,7 @@ function renderMore(){
     '<p class="mut">يفهم الملف الصيغ مثل: <b>W1</b> ثم 5 زيارات تحتها، أو جدول بأعمدة (الأسبوع، اليوم، الموقع، ملاحظات).</p>'+
     '<button class="btn sec block" data-a="template">⬇️ تنزيل قالب Excel جاهز (52 أسبوعاً)</button></div>';
   h+='<div class="card"><h2>📆 بداية السنة</h2><label>تاريخ بداية الأسبوع الأول (W1) — يُفضّل يوم ثلاثاء</label><input class="in" type="date" id="start" value="'+esc(S.start)+'"><p class="mut">أيام العمل: الأحد إلى الخميس. تتغير كل التواريخ تلقائياً عند تعديل هذا التاريخ.</p></div>';
-  h+='<div class="card"><h2>📤 التصدير والنسخ</h2><div class="grid2"><button class="btn" data-a="xlsx">تصدير Excel</button><button class="btn" data-a="xpdf">تصدير PDF</button><button class="btn sec" data-a="jsonout">نسخة احتياطية</button><button class="btn sec" data-a="jsonin">استرجاع نسخة</button><button class="btn red" data-a="wipe">حذف الكل</button></div></div>';
+  h+='<div class="card"><h2>📤 التصدير والنسخ</h2><label>ملخص الإنجاز الشهري</label><input class="in" type="month" id="mrmonth" value="'+iso(new Date()).slice(0,7)+'"><button class="btn block" style="margin:8px 0 12px" data-a="mrep">📑 ملخص الإنجاز الشهري (PDF)</button><div class="grid2"><button class="btn" data-a="xlsx">تصدير Excel</button><button class="btn" data-a="xpdf">تصدير PDF</button><button class="btn sec" data-a="jsonout">نسخة احتياطية</button><button class="btn sec" data-a="jsonin">استرجاع نسخة</button><button class="btn red" data-a="wipe">حذف الكل</button></div></div>';
   return h;
 }
 
@@ -838,6 +838,32 @@ function exportXlsx(asPdf){
   if(asPdf){savePdf(rows,tr('زياراتي'));return;}
   saveSheet(rows,tr('زياراتي.xlsx'));
 }
+function monthReport(){
+  var m=($('#mrmonth')&&$('#mrmonth').value)||iso(new Date()).slice(0,7);
+  var vs=S.visits.filter(function(v){return iso(dateOf(v.week,v.day)).slice(0,7)===m;}).sort(byPos);
+  var done=0,pos=0,neg=0,by={};
+  vs.forEach(function(v){var k=v.type||'tour';by[k]=by[k]||{t:0,d:0};by[k].t++;if(v.done){done++;by[k].d++;}if(v.result==='pos')pos++;else if(v.result==='neg')neg++;});
+  var inM=function(x){return (x.date||'').slice(0,7)===m;};
+  var srt=function(a,b){return a.date<b.date?-1:1;};
+  var ach=(S.ach||[]).filter(inM).sort(srt),emg=(S.emg||[]).filter(inM).sort(srt);
+  var ms=parseIso(m+'-01'),me=new Date(ms.getFullYear(),ms.getMonth()+1,0),ld=0;
+  (S.leaves||[]).forEach(function(l){var a=parseIso(l.from)<ms?ms:parseIso(l.from),b=parseIso(l.to)>me?me:parseIso(l.to);if(b>=a)ld+=Math.round((b-a)/86400000)+1;});
+  var nm=(RO?viewEmpName:(USER&&USER.name))||'',en=(RO?viewEmp:(USER&&USER.emp))||'';
+  var pct=vs.length?Math.round(done*100/vs.length):0;
+  var tile=function(n,l,c){return '<div class="tl" style="border-color:'+c+'"><b style="color:'+c+'">'+n+'</b><span>'+l+'</span></div>';};
+  var tbl=function(head,rows){return '<table><thead><tr>'+head.map(function(c){return '<th>'+esc(c)+'</th>';}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+esc(c)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';};
+  var w=window.open('','_blank');if(!w){toast('اسمح بالنوافذ المنبثقة لحفظ PDF');return;}
+  var h='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ملخص الإنجاز الشهري '+esc(m)+'</title><style>@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box}body{font-family:Tajawal,Tahoma,Arial,sans-serif;margin:0;padding:14px;color:#0f172a}.hd{background:linear-gradient(135deg,#0b3b4a,#0f766e);color:#fff;border-radius:16px;padding:16px 18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hd h1{margin:0;font-size:21px}.hd p{margin:6px 0 0;font-size:13px;opacity:.9}.tls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.tl{border:2px solid;border-radius:14px;padding:10px;text-align:center}.tl b{display:block;font-size:26px}.tl span{font-size:12px;color:#475569}h2{font-size:15px;margin:16px 0 6px;color:#0b3b4a;border-inline-start:5px solid #0f766e;padding-inline-start:8px}table{border-collapse:collapse;width:100%;font-size:11px}th,td{border:1px solid #cbd5e1;padding:5px 6px;text-align:right;vertical-align:top}th{background:#e2e8f0;-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{page-break-inside:avoid}.nt{color:#64748b;font-size:12px}.ft{margin-top:18px;font-size:11px;color:#64748b;text-align:center}.pb{margin-bottom:10px}@media print{.pb{display:none}}</style></head><body><div class="pb"><button onclick="print()" style="font:inherit;padding:8px 16px">طباعة / حفظ PDF</button></div>';
+  h+='<div class="hd"><h1>ملخص الإنجاز الشهري</h1><p>'+esc(nm)+(en?' · الرقم الوظيفي '+esc(en):'')+' · شهر '+esc(m)+'</p></div>';
+  h+='<div class="tls">'+tile(done+' / '+vs.length,'زيارات منفذة','#0f766e')+tile(pct+'%','نسبة التنفيذ','#b45309')+tile(ld,'أيام إجازة','#6d28d9')+tile(pos,'ملاحظات إيجابية','#16a34a')+tile(neg,'ملاحظات سلبية','#dc2626')+tile((by.workshop?by.workshop.d:0),'ورش عمل','#0369a1')+'</div>';
+  var bt=TYPE_KEYS.filter(function(k){return by[k];}).map(function(k){return [TYPES_AR[k],String(by[k].d),String(by[k].t)];});
+  h+='<h2>الزيارات حسب النوع</h2>'+(bt.length?tbl(['نوع الزيارة','المنفذة','المخططة'],bt):'<p class="nt">لا توجد زيارات في هذا الشهر.</p>');
+  if(vs.length)h+='<h2>سجل الزيارات</h2>'+tbl(['التاريخ','النوع','الموقع','النتيجة','الحالة'],vs.map(function(v){return [iso(dateOf(v.week,v.day)),TYPES_AR[v.type]||'',v.site||'',v.result==='pos'?'إيجابية':(v.result==='neg'?'سلبية':''),v.done?'تمت':'لم تتم'];}));
+  h+='<h2>🏆 الإنجازات</h2>'+(ach.length?tbl(['التاريخ','الوصف'],ach.map(function(x){return [x.date,x.text];})):'<p class="nt">لا توجد إنجازات مسجلة.</p>');
+  h+='<h2>🚨 المهام الطارئة</h2>'+(emg.length?tbl(['التاريخ','الوصف'],emg.map(function(x){return [x.date,x.text];})):'<p class="nt">لا توجد مهام طارئة مسجلة.</p>');
+  h+='<div class="ft">أُنشئ من مخطط الزيارات اليومية · '+esc(iso(new Date()))+'</div></body></html>';
+  w.document.write(h);w.document.close();setTimeout(function(){try{w.focus();w.print();}catch(e){}},700);toast('اختر «حفظ كـ PDF» من نافذة الطباعة');
+}
 function exportTemplate(){
   var rows=[['الأسبوع','اليوم','نوع الزيارة','الموقع / الزيارة','وصف المهمة','المقاول','الاستشاري','نتيجة الزيارة'].map(tr)];
   for(var w=1;w<=52;w++)ORD.forEach(function(d){rows.push(['W'+w,DAYS[d],'','','','','','']);});
@@ -983,7 +1009,7 @@ if(a==='addleave'||a==='delleave'){if(RO)return;S.leaves=S.leaves||[];if(a==='de
   else if(a==='testnotif'){enableNotifications().then(function(ok){if(ok)notify(tr('📋 تجربة التذكير'),tr('هكذا سيظهر إشعارك اليومي')).then(function(r){toast(r?'أُرسل الإشعار. إن لم يظهر فتحقق من إعدادات إشعارات الجهاز':whyMsg());});});}
   else if(a==='ics')exportIcs();
   else if(a==='xlsx')exportXlsx();else if(a==='xpdf')exportXlsx(true);else if(a==='apdf')exportAll(null,'',true);
-  else if(a==='template')exportTemplate();
+  else if(a==='template')exportTemplate();else if(a==='mrep')monthReport();
   else if(a==='jsonout'){backupOut();}
   else if(a==='jsonin')$('#jfile').click();
   else if(a==='wipe'){ask('سيتم حذف كل الزيارات المسجلة نهائياً. هل أنت متأكد؟','نعم، احذف الكل').then(function(ok){if(ok){delPhotos(allPhotoIds());S.visits=[];save();render();toast('تم حذف الكل');}});}
