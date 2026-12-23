@@ -734,7 +734,7 @@ function editSheet(id,w,d){
   if($('#etpl'))$('#etpl').onchange=function(){var tp=(S.tpl||[]).filter(function(x){return x.id===$('#etpl').value;})[0];if(!tp)return;$('#etype').value=tp.type||'tour';$('#etype').onchange();$('#es').value=tp.site||'';$('#eloc').value=tp.location||'';$('#econ').value=tp.contractor||'';$('#ehas').checked=!!tp.hasConsultant;$('#econsw').hidden=!tp.hasConsultant;$('#econs').value=tp.consultant||'';};
   $('#etplsave').onclick=function(){var site=($('#es').value||'').trim();if(!site){toast('اكتب اسم الموقع أولاً');return;}var ty=$('#etype').value,nm=site+' — '+(TYPES[ty]||''),o={name:nm,type:ty,site:site,location:($('#eloc').value||'').trim(),contractor:($('#econ').value||'').trim(),hasConsultant:!!$('#ehas').checked,consultant:($('#econs').value||'').trim()};S.tpl=S.tpl||[];var ex=S.tpl.filter(function(x){return x.name===nm;})[0];if(ex)Object.assign(ex,o);else{o.id=uid();S.tpl.push(o);}save();toast('تم حفظ القالب ✓');};
   
-  $('#wsdep').onchange=function(){$('#wsd2').hidden=$('#wsdep').value!=='Others';};$('#wstype').onchange=function(){$('#wsot').hidden=$('#wstype').value!=='Other';};$('#ehas').onchange=function(){$('#econsw').hidden=!$('#ehas').checked;};
+  peopleInit();$('#wsdep').onchange=function(){$('#wsd2').hidden=$('#wsdep').value!=='Others';};$('#wstype').onchange=function(){$('#wsot').hidden=$('#wstype').value!=='Other';};$('#ehas').onchange=function(){$('#econsw').hidden=!$('#ehas').checked;};
   $('#etype').onchange=function(){$('#permw').hidden=!hasPermit($('#etype').value);$('#consw').hidden=($('#etype').value!=='tour');var ws=$('#etype').value==='workshop';$('#wkw').hidden=!ws;$('#wsx').hidden=!ws;var pt=$('#etype').value==='ptw';$('#ptwx').hidden=!pt;$('#resw').hidden=ws||pt;$('#sitew').hidden=ws||pt;$('#attw').hidden=!(ws||pt);$('#eloclbl').hidden=ws||pt;$('#eloc').hidden=ws||pt;$('#eloclbl').textContent=tr(ws?'نوع الورشة':'وصف المهمة');$('#eloc').placeholder=tr(ws?'اكتب نوع الورشة':'اكتب وصف المهمة');};
   var exs=Object.keys((v&&v.extra)||{}).map(function(k){return [k,exOf(v)[k]];});
   function drawExtras(){
@@ -928,6 +928,21 @@ function tplCard(){
   if(!L.length)h+='<p class="mut">لا توجد قوالب بعد.</p>';
   L.forEach(function(x){h+='<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="grow"><b>'+esc(x.name)+'</b></div><button class="btn red" data-a="tpldel" data-id="'+esc(x.id)+'">حذف</button></div>';});
   return h+'</div>';
+}
+function pplList(){var seen={},a=[],bl=S.pplx||[];S.visits.forEach(function(v){var p=v.ptw;if(!p)return;[[p.rname,p.rid],[p.iname,p.iid]].forEach(function(q){var n=String(q[0]||'').replace(/\s+/g,' ').trim();if(!n||bl.indexOf(n)>=0)return;if(seen[n]){if(!seen[n].id&&q[1])seen[n].id=String(q[1]);return;}seen[n]={name:n,id:String(q[1]||'')};a.push(seen[n]);});});a.sort(function(x,y){return x.name<y.name?-1:1;});return a;}
+function peopleInit(){
+  var box=document.getElementById('ptwx');if(!box)return;
+  var dl=document.createElement('datalist');dl.id='ppl';box.appendChild(dl);
+  function fill(){dl.innerHTML=pplList().map(function(p){return '<option value="'+esc(p.name)+'">';}).join('');}
+  fill();
+  [['prname','prid'],['piname','piid']].forEach(function(pr){
+    var ni=document.getElementById(pr[0]),ii=document.getElementById(pr[1]);if(!ni)return;
+    ni.setAttribute('list','ppl');ni.setAttribute('autocomplete','off');
+    var b=document.createElement('button');b.type='button';b.className='btn sec';b.style.cssText='margin-top:6px;padding:6px 12px;font-size:12px';b.textContent='🗑️ حذف هذا الاسم من القائمة';b.hidden=true;ni.insertAdjacentElement('afterend',b);
+    function cur(){var n=ni.value.replace(/\s+/g,' ').trim();return pplList().filter(function(p){return p.name===n;})[0];}
+    ni.addEventListener('input',function(){var p=cur();b.hidden=!p;if(p&&p.id&&ii&&!ii.value.trim())ii.value=p.id;});
+    b.onclick=function(){var p=cur();if(!p)return;S.pplx=S.pplx||[];S.pplx.push(p.name);save();fill();b.hidden=true;toast('تم حذف الاسم من القائمة');};
+  });
 }
 function exportTemplate(){
   var rows=[['الأسبوع','اليوم','نوع الزيارة','الموقع / الزيارة','وصف المهمة','المقاول','الاستشاري','نتيجة الزيارة'].map(tr)];
