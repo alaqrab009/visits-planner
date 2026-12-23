@@ -695,7 +695,7 @@ function renderMore(){
     '<p class="mut">يفهم الملف الصيغ مثل: <b>W1</b> ثم 5 زيارات تحتها، أو جدول بأعمدة (الأسبوع، اليوم، الموقع، ملاحظات).</p>'+
     '<button class="btn sec block" data-a="template">⬇️ تنزيل قالب Excel جاهز (52 أسبوعاً)</button></div>';
   h+='<div class="card"><h2>📆 بداية السنة</h2><label>تاريخ بداية الأسبوع الأول (W1) — يُفضّل يوم ثلاثاء</label><input class="in" type="date" id="start" value="'+esc(S.start)+'"><p class="mut">أيام العمل: الأحد إلى الخميس. تتغير كل التواريخ تلقائياً عند تعديل هذا التاريخ.</p></div>';
-  h+=cmpCard();if(!RO)h+=tplCard();h+='<div class="card"><h2>📤 التصدير والنسخ</h2><label>ملخص الإنجاز الشهري</label><input class="in" type="month" id="mrmonth" value="'+iso(new Date()).slice(0,7)+'"><button class="btn block" style="margin:8px 0 12px" data-a="mrep">📑 ملخص الإنجاز الشهري (PDF)</button><div class="grid2"><button class="btn" data-a="xlsx">تصدير Excel</button><button class="btn" data-a="xpdf">تصدير PDF</button><button class="btn sec" data-a="jsonout">نسخة احتياطية</button><button class="btn sec" data-a="jsonin">استرجاع نسخة</button><button class="btn red" data-a="wipe">حذف الكل</button></div></div>';
+  h+=contactsCard();h+=cmpCard();if(!RO)h+=tplCard();h+='<div class="card"><h2>📤 التصدير والنسخ</h2><label>ملخص الإنجاز الشهري</label><input class="in" type="month" id="mrmonth" value="'+iso(new Date()).slice(0,7)+'"><button class="btn block" style="margin:8px 0 12px" data-a="mrep">📑 ملخص الإنجاز الشهري (PDF)</button><div class="grid2"><button class="btn" data-a="xlsx">تصدير Excel</button><button class="btn" data-a="xpdf">تصدير PDF</button><button class="btn sec" data-a="jsonout">نسخة احتياطية</button><button class="btn sec" data-a="jsonin">استرجاع نسخة</button><button class="btn red" data-a="wipe">حذف الكل</button></div></div>';
   return h;
 }
 
@@ -947,6 +947,13 @@ function cmpCard(){
   return h+'</div>';
 }
 function tplSel(v){var L=S.tpl||[];if(v||!L.length)return '';return '<label>📑 من قالب محفوظ</label><select class="in" id="etpl"><option value="">— بدون قالب —</option>'+L.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>';}).join('')+'</select>';}
+function contactsCard(){
+  var L=S.contacts||[],h='<div class="card"><h2>📞 أرقام التواصل'+(L.length?' <span class="chip">'+L.length+'</span>':'')+'</h2><p class="mut">دليل أرقام مهمة (المدير، الإسعاف، أمن المحطة، المقاولين). اضغط «اتصال» للاتصال مباشرة.</p>';
+  if(!L.length)h+='<p class="mut">لا توجد أرقام بعد.</p>';
+  L.forEach(function(x){var tel=String(x.phone||'').replace(/[^0-9+]/g,'');h+='<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="grow"><b>'+esc(x.name)+'</b><div class="mut" dir="ltr" style="text-align:right">'+esc(x.phone)+'</div></div><a class="btn" href="tel:'+esc(tel)+'" style="text-decoration:none">📞 اتصال</a>'+(RO?'':'<button class="btn red" data-a="cdel" data-id="'+esc(x.id)+'">حذف</button>')+'</div>';});
+  if(!RO)h+='<label>الاسم</label><input class="in" id="cname" placeholder="مثال: الإسعاف"><label>رقم الجوال</label><input class="in" id="cphone" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx"><button class="btn block" data-a="cadd">➕ إضافة الرقم</button>';
+  return h+'</div>';
+}
 function tplCard(){
   var L=S.tpl||[],h='<div class="card"><h2>📑 قوالب الزيارة'+(L.length?' <span class="chip">'+L.length+'</span>':'')+'</h2><p class="mut">احفظ الزيارة المتكررة كقالب من شاشة تعديل الزيارة (زر «حفظ كقالب»). عند إضافة زيارة جديدة تختار القالب فتمتلئ الخانات.</p>';
   if(!L.length)h+='<p class="mut">لا توجد قوالب بعد.</p>';
@@ -1068,6 +1075,8 @@ document.addEventListener('click',function(e){
   var a=el.dataset.a,id=el.dataset.id;
   if(a==='lang'){I18N.setLang(I18N.lang()==='en'?'ar':'en');return;}if(a==='usage'){if(!(USER&&USER.emp==='101010')||!isMgr()||!cloudOn())return;var ub=el,uo=$('#usageout');ub.disabled=true;ub.textContent='جارٍ الحساب…';cloud.usageStats().then(function(r){var LIM=1073741824,mb=function(x){return (x/1048576).toFixed(1);},tot=r.photoBytes+r.stateBytes,pc=Math.min(100,tot*100/LIM),col=pc>=90?'#c62828':(pc>=70?'#f9a825':'#2e7d32'),left=Math.max(0,LIM-tot),fit=r.avgPhoto?Math.floor(left/r.avgPhoto):0;uo.innerHTML='<div class="sw"><div><b>الموظفون</b></div><span>'+r.emps+'</span></div><div class="sw"><div><b>الصور</b></div><span>'+r.photos+' ('+mb(r.photoBytes)+' م.ب)</span></div><div class="sw"><div><b>بيانات الزيارات</b></div><span>'+mb(r.stateBytes)+' م.ب</span></div><div class="sw"><div><b>المجموع</b></div><span>'+mb(tot)+' م.ب من 1024</span></div><div style="height:10px;border-radius:6px;background:var(--soft);margin:10px 0;overflow:hidden"><div style="height:100%;width:'+pc.toFixed(1)+'%;background:'+col+'"></div></div><p class="mut">المستخدم '+pc.toFixed(1)+'% — يتسع لنحو '+fit+' صورة أخرى بالحجم المتوسط (تقدير تقريبي).</p>';}).catch(function(){toast('تعذّر حساب الحجم');}).then(function(){ub.disabled=false;ub.textContent='احسب الحجم';});return;}if(a==='mbackup'){if(!isMgr()||!adminList){toast('انتظر تحميل الموظفين');return;}var bk={kind:'mgr-backup',date:new Date().toISOString(),employees:adminList.map(function(e){return {emp:e.emp,name:e.name,state:e.state};})};dl('نسخة-المدير-'+iso(new Date())+'.json',new Blob([JSON.stringify(bk)],{type:'application/json'}));toast('تم تجهيز النسخة ('+bk.employees.length+' موظف)');return;}
   if(a==='mrestore'){if(!isMgr()||!adminList){toast('انتظر تحميل الموظفين');return;}if(USER&&USER.demo){toast('غير متاح في العرض التجريبي');return;}$('#mfile').click();return;}
+  if(a==='cadd'){var cn=($('#cname').value||'').trim(),cp=($('#cphone').value||'').trim();if(!cn||!/[0-9]{3,}/.test(cp)){toast('اكتب الاسم ورقماً صحيحاً');return;}S.contacts=S.contacts||[];S.contacts.push({id:uid(),name:cn,phone:cp});save();render();toast('تمت إضافة الرقم ✓');return;}
+  if(a==='cdel'){S.contacts=(S.contacts||[]).filter(function(x){return x.id!==id;});save();render();return;}
   if(a==='tpldel'){S.tpl=(S.tpl||[]).filter(function(x){return x.id!==id;});save();render();return;}
   if(a==='vshare'){shareVisit(id);return;}
   if(a==='shist'){siteHistory(id);return;}
