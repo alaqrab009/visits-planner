@@ -1,4 +1,4 @@
-const CACHE = 'visits-planner-v9';
+const CACHE = 'visits-planner-v10';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './apple-touch-icon.png', './icon-192.png', './badge-96.png', './parser.js', './i18n.js', './cloud.js', './firebase-config.js', './vendor/xlsx.full.min.js', './vendor/mammoth.browser.min.js'];
 
 self.addEventListener('install', (e) => {
