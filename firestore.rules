@@ -20,7 +20,9 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     match /emp/{emp} {
-      allow read, update: if isOwner(emp) || isAdmin();
+      allow read: if isOwner(emp) || isAdmin();
+      // الرقم الوظيفي يتحكم به المدير فقط
+      allow update: if isAdmin() || (isOwner(emp) && request.resource.data.get('emp', emp) == emp);
       allow create: if isAdmin();
       allow delete: if isAdmin();
       match /{sub=**} {

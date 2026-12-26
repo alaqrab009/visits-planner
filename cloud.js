@@ -135,7 +135,8 @@ const done = (v) => window.__cloudResolve && window.__cloudResolve(v);
     async listEmployees() {
       const q = await FS.getDocs(FS.collection(db, 'emp'));
       const mg = new Set((await FS.getDocs(FS.collection(db, 'managers'))).docs.map((d) => d.id));
-      return q.docs.map((d) => d.data()).filter((d) => d && d.emp && !mg.has(d.emp));
+      // الرقم الوظيفي يؤخذ من معرّف السجل نفسه، لا من حقل يستطيع الموظف تعديله
+      return q.docs.filter((d) => d.data() && d.data().emp && !mg.has(d.id)).map((d) => Object.assign({}, d.data(), { emp: d.id }));
     },
     /* رمز جديد لموظف (يتم على الخادم، والخادم لا يرى الرمز نفسه) */
     async resetCode(emp) {
