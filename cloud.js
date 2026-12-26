@@ -137,6 +137,17 @@ const done = (v) => window.__cloudResolve && window.__cloudResolve(v);
       const mg = new Set((await FS.getDocs(FS.collection(db, 'managers'))).docs.map((d) => d.id));
       return q.docs.map((d) => d.data()).filter((d) => d && d.emp && !mg.has(d.emp));
     },
+    /* رمز جديد لموظف (يتم على الخادم، والخادم لا يرى الرمز نفسه) */
+    async resetCode(emp) {
+      const code = tempCode();
+      const res = await fetch('/api/reset-code', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ idToken: await auth.currentUser.getIdToken(), apiKey: cfg.apiKey, emp, password: await derive(emp, code) })
+      });
+      let out = {}; try { out = await res.json(); } catch (e) {}
+      if (!res.ok || !out.ok) { const er = new Error('reset'); er.code = out.error || 'failed'; throw er; }
+      return code;
+    },
     /* الحسابات التي لم يغيّر أصحابها الرمز الأولي: نعطي كل واحد رمزاً عشوائياً */
     async secureDefaults(skipEmp, onCode) {
       const targets = new Map();
