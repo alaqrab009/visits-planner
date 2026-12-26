@@ -1,6 +1,8 @@
 /* إعادة تعيين رمز موظف. تعمل على خادم Cloudflare فقط.
    تحتاج متغيراً سرياً اسمه FIREBASE_SERVICE_ACCOUNT (محتوى ملف مفتاح الخدمة كاملاً). */
 const API_KEY_HOST = 'https://identitytoolkit.googleapis.com/v1';
+// مفتاح المشروع العام (نفسه في firebase-config.js). مثبّت هنا حتى لا تُقبل جلسة من مشروع آخر
+const WEB_API_KEY = 'AIzaSyDpFegDxDi0bVzGX9HlJtux4kQloll2I4I';
 
 const reply = (status, error) => new Response(JSON.stringify(error ? { error } : { ok: true }), {
   status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }
@@ -33,13 +35,13 @@ export async function onRequestPost({ request, env }) {
   if (!env.FIREBASE_SERVICE_ACCOUNT) return reply(503, 'not-configured');
   let body, sa;
   try { body = await request.json(); } catch (e) { return reply(400, 'bad-request'); }
-  const { idToken, apiKey, emp, password } = body || {};
-  if (typeof idToken !== 'string' || typeof apiKey !== 'string' || !/^\d{3,12}$/.test(emp) || !/^vp1[0-9a-f]{64}$/.test(password)) return reply(400, 'bad-request');
+  const { idToken, emp, password } = body || {};
+  if (typeof idToken !== 'string' || !/^\d{3,12}$/.test(emp) || !/^vp1[0-9a-f]{64}$/.test(password)) return reply(400, 'bad-request');
   try {
     try { sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT); } catch (e) { return reply(503, 'not-configured'); }
 
     // 1) من هو الطالب؟ (فايربيس يتحقق من صحة جلسة دخوله)
-    const who = await fetch(API_KEY_HOST + '/accounts:lookup?key=' + encodeURIComponent(apiKey), {
+    const who = await fetch(API_KEY_HOST + '/accounts:lookup?key=' + WEB_API_KEY, {
       method: 'POST', headers: { 'content-type': 'application/json', referer: new URL(request.url).origin + '/' }, body: JSON.stringify({ idToken })
     }).then((r) => r.json());
     const caller = who.users && who.users[0];

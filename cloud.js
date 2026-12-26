@@ -142,7 +142,7 @@ const done = (v) => window.__cloudResolve && window.__cloudResolve(v);
       const code = tempCode();
       const res = await fetch('/api/reset-code', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ idToken: await auth.currentUser.getIdToken(), apiKey: cfg.apiKey, emp, password: await derive(emp, code) })
+        body: JSON.stringify({ idToken: await auth.currentUser.getIdToken(), emp, password: await derive(emp, code) })
       });
       let out = {}; try { out = await res.json(); } catch (e) {}
       if (!res.ok || !out.ok) { const er = new Error('reset'); er.code = out.error || 'failed'; throw er; }
