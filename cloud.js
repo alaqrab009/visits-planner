@@ -23,7 +23,14 @@ const done = (v) => window.__cloudResolve && window.__cloudResolve(v);
   const DOMAIN = '@visits.app';
   const mail = (emp) => emp + DOMAIN;
   const initPass = (emp) => (emp.length >= 6 ? emp : emp.padStart(6, '0'));
-  const INIT_CODE = '123456';
+  const INIT_CODE = '123456'; // الرمز القديم الموحد: يبقى فقط للتعرف على الحسابات القديمة
+  /* رمز مؤقت عشوائي من 8 أرقام لكل حساب جديد */
+  const tempCode = () => {
+    const a = new Uint32Array(1);
+    let c;
+    do { crypto.getRandomValues(a); c = String(a[0] % 100000000).padStart(8, '0'); } while (/^(\d)\1+$/.test(c));
+    return c;
+  };
   /* الرمز السري لا يُرسل ولا يُحفظ كما كتبه الشخص أبداً: يتحوّل على جهازه إلى سلسلة رموز طويلة (اشتقاق أحادي الاتجاه) */
   const enc = new TextEncoder();
   const toHex = (buf) => Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -80,7 +87,7 @@ const done = (v) => window.__cloudResolve && window.__cloudResolve(v);
       const q = await FS.getDocs(FS.collection(db, 'managers'));
       return q.docs.map((d) => Object.assign({ emp: d.id }, d.data()));
     },
-    async removeManager(emp) { await FS.deleteDoc(FS.doc(db, 'managers', emp)); }, async lookupName(n) { const s = await FS.getDoc(FS.doc(db, 'directory', nkey(n))); return s.exists() ? s.data().emp : null; }, async syncDirectory(l) { for (const x of l) { if (x && x.emp && x.name) { try { await FS.setDoc(FS.doc(db, 'directory', nkey(x.name)), { emp: x.emp }); } catch (e) {} } } }, async updateEmployee(old, nw, name) { const od = await FS.getDoc(FS.doc(db, 'emp', old)); if (!od.exists()) throw { code: 'الموظف غير موجود' }; const nk = nkey(name); const dk = await FS.getDoc(FS.doc(db, 'directory', nk)); if (dk.exists() && dk.data().emp !== old) throw { code: 'الاسم مستخدم لشخص آخر' }; if (nw === old) { await FS.setDoc(FS.doc(db, 'emp', old), { name }, { merge: true }); try { const pk = nkey(od.data().name); if (pk !== nk) { const pd = await FS.getDoc(FS.doc(db, 'directory', pk)); if (pd.exists() && pd.data().emp === old) await FS.deleteDoc(pd.ref); } } catch (e) {} await FS.setDoc(FS.doc(db, 'directory', nk), { emp: old }); return 'renamed'; } const nd = await FS.getDoc(FS.doc(db, 'emp', nw)); const nm = await FS.getDoc(FS.doc(db, 'managers', nw)); if (nd.exists() || nm.exists()) throw { code: 'الرقم مستخدم لشخص آخر' }; const sec = A.initializeApp(cfg, 'sec' + Date.now()); try { const a = AU.getAuth(sec); try { await AU.createUserWithEmailAndPassword(a, mail(nw), await derive(nw, INIT_CODE)); } catch (e) { if (e.code !== 'auth/email-already-in-use') throw e; } await AU.signOut(a); } finally { try { await A.deleteApp(sec); } catch (e) {} } await FS.setDoc(FS.doc(db, 'emp', nw), { name, emp: nw, mustChange: true }); const st = await FS.getDoc(FS.doc(db, 'emp', old, 'data', 'state')); if (st.exists()) await FS.setDoc(FS.doc(db, 'emp', nw, 'data', 'state'), st.data()); const ph = await FS.getDocs(FS.collection(db, 'emp', old, 'photos')); for (const d of ph.docs) await FS.setDoc(FS.doc(db, 'emp', nw, 'photos', d.id), d.data()); await this.deleteEmployee(old); await FS.setDoc(FS.doc(db, 'directory', nk), { emp: nw }); return 'moved'; }, async deleteEmployee(emp) { try { const dn = await FS.getDoc(FS.doc(db, 'emp', emp)); if (dn.exists()) { const dd = await FS.getDoc(FS.doc(db, 'directory', nkey(dn.data().name))); if (dd.exists() && dd.data().emp === emp) await FS.deleteDoc(dd.ref); } } catch (e) {} try { const p = await FS.getDocs(FS.collection(db, 'emp', emp, 'photos')); for (const d of p.docs) await FS.deleteDoc(d.ref); } catch (e) {} try { await FS.deleteDoc(FS.doc(db, 'emp', emp, 'data', 'state')); } catch (e) {} await FS.deleteDoc(FS.doc(db, 'emp', emp)); },
+    async removeManager(emp) { await FS.deleteDoc(FS.doc(db, 'managers', emp)); }, async lookupName(n) { const s = await FS.getDoc(FS.doc(db, 'directory', nkey(n))); return s.exists() ? s.data().emp : null; }, async syncDirectory(l) { for (const x of l) { if (x && x.emp && x.name) { try { await FS.setDoc(FS.doc(db, 'directory', nkey(x.name)), { emp: x.emp }); } catch (e) {} } } }, async updateEmployee(old, nw, name, onCode) { const od = await FS.getDoc(FS.doc(db, 'emp', old)); if (!od.exists()) throw { code: 'الموظف غير موجود' }; const nk = nkey(name); const dk = await FS.getDoc(FS.doc(db, 'directory', nk)); if (dk.exists() && dk.data().emp !== old) throw { code: 'الاسم مستخدم لشخص آخر' }; if (nw === old) { await FS.setDoc(FS.doc(db, 'emp', old), { name }, { merge: true }); try { const pk = nkey(od.data().name); if (pk !== nk) { const pd = await FS.getDoc(FS.doc(db, 'directory', pk)); if (pd.exists() && pd.data().emp === old) await FS.deleteDoc(pd.ref); } } catch (e) {} await FS.setDoc(FS.doc(db, 'directory', nk), { emp: old }); return 'renamed'; } const nd = await FS.getDoc(FS.doc(db, 'emp', nw)); const nm = await FS.getDoc(FS.doc(db, 'managers', nw)); if (nd.exists() || nm.exists()) throw { code: 'الرقم مستخدم لشخص آخر' }; const sec = A.initializeApp(cfg, 'sec' + Date.now()); try { const a = AU.getAuth(sec); const code = tempCode(); try { await AU.createUserWithEmailAndPassword(a, mail(nw), await derive(nw, code)); if (onCode) onCode({ emp: nw, name, code }); } catch (e) { if (e.code !== 'auth/email-already-in-use') throw e; } await AU.signOut(a); } finally { try { await A.deleteApp(sec); } catch (e) {} } await FS.setDoc(FS.doc(db, 'emp', nw), { name, emp: nw, mustChange: true }); const st = await FS.getDoc(FS.doc(db, 'emp', old, 'data', 'state')); if (st.exists()) await FS.setDoc(FS.doc(db, 'emp', nw, 'data', 'state'), st.data()); const ph = await FS.getDocs(FS.collection(db, 'emp', old, 'photos')); for (const d of ph.docs) await FS.setDoc(FS.doc(db, 'emp', nw, 'photos', d.id), d.data()); await this.deleteEmployee(old); await FS.setDoc(FS.doc(db, 'directory', nk), { emp: nw }); return 'moved'; }, async deleteEmployee(emp) { try { const dn = await FS.getDoc(FS.doc(db, 'emp', emp)); if (dn.exists()) { const dd = await FS.getDoc(FS.doc(db, 'directory', nkey(dn.data().name))); if (dd.exists() && dd.data().emp === emp) await FS.deleteDoc(dd.ref); } } catch (e) {} try { const p = await FS.getDocs(FS.collection(db, 'emp', emp, 'photos')); for (const d of p.docs) await FS.deleteDoc(d.ref); } catch (e) {} try { await FS.deleteDoc(FS.doc(db, 'emp', emp, 'data', 'state')); } catch (e) {} await FS.deleteDoc(FS.doc(db, 'emp', emp)); },
     async getProfile(emp, fallbackName) {
       const ref = FS.doc(db, 'emp', emp), snap = await FS.getDoc(ref);
       if (snap.exists()) return snap.data(); { const mg = await FS.getDoc(FS.doc(db, 'managers', emp)); if (!mg.exists()) { const er = new Error('removed'); er.removed = true; throw er; } }
@@ -130,14 +137,40 @@ const done = (v) => window.__cloudResolve && window.__cloudResolve(v);
       const mg = new Set((await FS.getDocs(FS.collection(db, 'managers'))).docs.map((d) => d.id));
       return q.docs.map((d) => d.data()).filter((d) => d && d.emp && !mg.has(d.emp));
     },
+    /* الحسابات التي لم يغيّر أصحابها الرمز الأولي: نعطي كل واحد رمزاً عشوائياً */
+    async secureDefaults(skipEmp, onCode) {
+      const targets = new Map();
+      const mg = (await FS.getDocs(FS.collection(db, 'managers'))).docs;
+      const mgrIds = new Set(mg.map((d) => d.id));
+      (await FS.getDocs(FS.collection(db, 'emp'))).docs.forEach((d) => { const x = d.data() || {}; if (!mgrIds.has(d.id) && x.mustChange !== false) targets.set(d.id, { name: x.name, mgr: false }); });
+      mg.forEach((d) => { const x = d.data() || {}; if (x.mustChange !== false) targets.set(d.id, { name: x.name, mgr: true }); });
+      targets.delete(skipEmp);
+      const sec = A.initializeApp(cfg, 'sec' + Date.now());
+      try {
+        const a = AU.getAuth(sec);
+        for (const [emp, t] of targets) {
+          for (const old of Array.from(new Set([await derive(emp, INIT_CODE), INIT_CODE, initPass(emp), emp]))) {
+            let cred;
+            try { cred = await AU.signInWithEmailAndPassword(a, mail(emp), old); }
+            catch (e) { if (isBad(e) || e.code === 'auth/user-not-found') continue; throw e; }
+            const code = tempCode();
+            await AU.updatePassword(cred.user, await derive(emp, code));
+            onCode({ emp, name: t.name || emp, code });
+            await FS.setDoc(FS.doc(db, t.mgr ? 'managers' : 'emp', emp), { mustChange: true }, { merge: true });
+            await AU.signOut(a);
+            break;
+          }
+        }
+      } finally { try { await A.deleteApp(sec); } catch (e) {} }
+    },
     /* إنشاء حساب موظف: يستخدم نسخة ثانوية حتى لا يُسجَّل خروج المشرف */
-    async createEmployee(emp, name, role) {
-      const isMgr = role === 'mgr', pw = await derive(emp, INIT_CODE); { const dk = await FS.getDoc(FS.doc(db, 'directory', nkey(name))); if (dk.exists() && dk.data().emp !== emp) { const er = new Error('name'); er.code = 'الاسم مستخدم لشخص آخر'; throw er; } }
+    async createEmployee(emp, name, role, onCode) {
+      const isMgr = role === 'mgr', code = tempCode(), pw = await derive(emp, code); { const dk = await FS.getDoc(FS.doc(db, 'directory', nkey(name))); if (dk.exists() && dk.data().emp !== emp) { const er = new Error('name'); er.code = 'الاسم مستخدم لشخص آخر'; throw er; } }
       const sec = A.initializeApp(cfg, 'sec' + Date.now());
       let existed = false;
       try {
         const a = AU.getAuth(sec);
-        try { await AU.createUserWithEmailAndPassword(a, mail(emp), pw); }
+        try { await AU.createUserWithEmailAndPassword(a, mail(emp), pw); if (onCode) onCode({ emp, name, code }); }
         catch (e) { if (e.code === 'auth/email-already-in-use') existed = true; else throw e; }
         await AU.signOut(a);
       } finally { try { await A.deleteApp(sec); } catch (e) {} }

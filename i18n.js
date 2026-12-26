@@ -52,7 +52,7 @@
     'ثم 5 زيارات تحتها، أو جدول بأعمدة (الأسبوع، اليوم، الموقع، ملاحظات).': 'followed by 5 visits under it, or a table with columns (Week, Day, Site, Notes).',
     // ---- الدخول والحساب ----
     'سجّل الدخول لفتح صفحتك': 'Sign in to open your page', 'الرقم الوظيفي': 'Employee number', 'الرمز السري': 'Secret code',
-    'مثال: 106315': 'Example: 106315', 'أول مرة: 123456': 'First time: 123456', 'رمز سهل التخمين، اختر رمزاً مختلفاً': 'Easy to guess, choose a different code', 'جارٍ الدخول…': 'Signing in…',
+    'مثال: 106315': 'Example: 106315', 'أول مرة: رمزك المؤقت': 'First time: your temporary code', '🔑 الرموز المؤقتة': '🔑 Temporary codes', 'تظهر مرة واحدة فقط. انسخها وسلّم كل شخص رمزه وحده.': 'Shown once only. Copy them and give each person only their own code.', 'نسخ': 'Copy', 'حفظت الرموز، إغلاق': 'I saved the codes, close', '🔒 تأمين الحسابات ذات الرمز القديم': '🔒 Secure accounts with the old code', 'رمز سهل التخمين، اختر رمزاً مختلفاً': 'Easy to guess, choose a different code', 'جارٍ الدخول…': 'Signing in…',
     'جارٍ التحميل…': 'Loading…', 'جارٍ تحميل بياناتك…': 'Loading your data…', 'إعادة المحاولة': 'Try again',
     '🔐 اختر رمزك السري': '🔐 Choose your secret code', 'هذا الرمز خاص بك وحدك، ولا يعرفه أحد. استخدمه في كل دخول بعد الآن.': 'This code is yours alone. Use it every time you sign in from now on.',
     'الرمز الجديد (6 خانات أو أكثر)': 'New code (6 characters or more)', 'أعد كتابة الرمز': 'Type the code again', 'حفظ الرمز': 'Save code',
@@ -67,7 +67,7 @@
     'تم حفظ رمزك السري ✓': 'Your secret code was saved ✓',
     // ---- الإدارة ----
     '➕ إضافة موظف': '➕ Add an employee', 'اسم الموظف': 'Employee name', '📥 من ملف Excel': '📥 From an Excel file',
-    'يدخل الموظف باسمه كما كتبته هنا ورمزه المؤقت 123456، ثم يختار رمزاً سرياً خاصاً به في أول دخول. ملف Excel بعمودين: الاسم والرقم الوظيفي. المدير الجديد يدخل من أيقونة 🛡️ برمز مؤقت 123456.': 'The employee signs in with the name you typed here and the temporary code 123456, then chooses a personal secret code on first sign-in. Excel file with two columns: name and employee number. A new manager signs in from the 🛡️ icon with the temporary code 123456.',
+    'يدخل الموظف باسمه كما كتبته هنا ورمزه المؤقت الذي يظهر لك بعد الإضافة، ثم يختار رمزاً سرياً خاصاً به في أول دخول. ملف Excel بعمودين: الاسم والرقم الوظيفي. المدير الجديد يدخل من أيقونة 🛡️ برمزه المؤقت.': 'The employee signs in with the name you typed here and the temporary code shown after adding, then chooses a personal secret code on first sign-in. Excel file with two columns: name and employee number. A new manager signs in from the 🛡️ icon with the temporary code.',
     'لا يوجد موظفون بعد': 'No employees yet', '⬇️ تصدير بيانات الجميع (Excel)': '⬇️ Export everyone\'s data (Excel)',
     'للقراءة فقط — لا يمكنك التعديل': 'Read only — you cannot edit', 'تمت العملية': 'Done', 'حسابات جديدة:': 'New accounts:', 'موجودة مسبقاً:': 'Already existing:', 'تعذّرت:': 'Failed:',
     // ---- الاستيراد ----
@@ -100,7 +100,7 @@
     '✅ مفعّل': '✅ Enabled', '⛔ محظور': '⛔ Blocked', '⏳ لم يُطلب بعد': '⏳ Not requested yet', 'غير مدعوم': 'Not supported', '🔕 متوقف': '🔕 Off', '🔔 يعمل': '🔔 Active',
     'تغيير رمزي السري': 'Change my code', 'العربية / English': 'العربية / English', '👥 إدارة الموظفين': '👥 Manage employees', 'إضافة موظف أو رفع قائمة من Excel، ومتابعة الجميع، من تبويب الإدارة.': 'Add an employee or upload a list from Excel, and follow everyone, from the Admin tab.', 'فتح تبويب الإدارة': 'Open Admin tab',
     'ملف واحد فيه كل زيارات كل الموظفين: الموقع والمقاول والحالة والتاريخ.': 'One file with all visits of all employees: site, contractor, status and date.', '📲 تثبيت التطبيق': '📲 Install the app', 'من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية» ليفتح كتطبيق مستقل.': 'From the browser menu choose "Add to Home screen" to open it as a standalone app.', 'غير متاح في العرض التجريبي': 'Not available in the demo',
-    'دخول المدير': 'Manager sign-in', 'للمديرين فقط. أول مرة: الرمز المؤقت 123456 ثم تختار رمزك': 'Managers only. First time: temporary code 123456, then choose your own', 'الرقم الوظيفي للمدير': 'Manager employee number', 'أول مرة: 123456': 'First time: 123456',
+    'دخول المدير': 'Manager sign-in', 'للمديرين فقط. أول مرة: رمزك المؤقت ثم تختار رمزك': 'Managers only. First time: your temporary code, then choose your own', 'الرقم الوظيفي للمدير': 'Manager employee number', 'أول مرة: 123456': 'First time: 123456',
     'هذا الحساب ليس حساب مدير. استخدم الدخول العادي.': 'This is not a manager account. Use the normal sign-in.', '✏️ اسمك': '✏️ Your name', 'يظهر اسمك في قوائم الإدارة. يمكنك تغييره لاحقاً.': 'Your name appears in admin lists. You can change it later.', 'اكتب اسمك': 'Enter your name', 'تم حفظ الاسم ✓': 'Name saved ✓',
     '✏️ تعديل اسمي': '✏️ Edit my name', 'الصلاحية': 'Role', 'موظف': 'Employee', 'مدير (يتابع ويضيف موظفين ومديرين)': 'Manager (follows up and adds employees and managers)', '🛡️ المديرون': '🛡️ Managers', 'لا يوجد': 'None', 'إزالة': 'Remove', 'تمت الإزالة': 'Removed', 'تعذّرت الإزالة': 'Could not remove',
     '⚙️ إدارة هذا الموظف': '⚙️ Manage this employee', 'تاريخ بداية السنة (W1) — يُفضّل يوم أحد': 'Year start date (W1) — preferably a Sunday', '📥 رفع ملف Excel أو Word لهذا الموظف': '📥 Upload an Excel or Word file for this employee',

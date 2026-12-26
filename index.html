@@ -430,14 +430,23 @@ function renderToday(){
 }
 
 /* ---------- تبويب الإدارة ---------- */
-function createEmp(emp,name,role){
+function showCodes(list,head){
+  if(!list.length)return false;
+  locked=true;
+  var txt=list.map(function(x){return x.name+' | '+x.emp+' | '+x.code;}).join('\n');
+  sheet('<h3>🔑 الرموز المؤقتة</h3>'+(head||'')+'<p class="mut">تظهر مرة واحدة فقط. انسخها وسلّم كل شخص رمزه وحده.</p><textarea class="in" id="codes" readonly rows="'+Math.min(10,list.length+1)+'" translate="no">'+esc(txt)+'</textarea><button class="btn block" id="ccp" style="margin-top:10px">نسخ</button><button class="btn sec block" id="cok" style="margin-top:8px">حفظت الرموز، إغلاق</button>');
+  $('#ccp').onclick=function(){var t=$('#codes');t.select();var p=navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject();p.then(function(){toast('تم النسخ ✓');}).catch(function(){try{document.execCommand('copy');toast('تم النسخ ✓');}catch(e){}});};
+  $('#cok').onclick=function(){locked=false;closeSheet();};
+  return true;
+}
+function createEmp(emp,name,role,onCode){
   if(USER&&USER.demo){
     if(role==='mgr'){var m=mgrList.filter(function(x){return x.emp===emp;})[0];if(m){m.name=name;return Promise.resolve('exists');}mgrList.push({emp:emp,name:name});return Promise.resolve('created');}
     var e=adminList.filter(function(x){return x.emp===emp;})[0];if(e){e.name=name;return Promise.resolve('exists');}
     adminList.push({emp:emp,name:name,state:{start:S.start,visits:[]}});return Promise.resolve('created');
   }
   if(!(cloud&&cloud.createEmployee))return Promise.reject({code:'غير متصل بفايربيس بعد'});
-  return cloud.createEmployee(emp,name,role);
+  return cloud.createEmployee(emp,name,role,onCode);
 }
 function loadAdmin(){
   if(USER&&USER.demo){render();return;}
@@ -513,7 +522,7 @@ function renderAdmin(){
   h+='</div>';
   h+='<div class="card"><h2>➕ إضافة موظف</h2><label>الاسم</label><input class="in" id="an" placeholder="اسم الموظف"><label>الرقم الوظيفي</label><input class="in" id="ae" inputmode="numeric" placeholder="مثال: 106315"><label>الصلاحية</label><select class="in" id="arole"><option value="emp">موظف</option><option value="mgr">مدير (يتابع ويضيف موظفين ومديرين)</option></select>'+
     '<div class="grid2" style="margin-top:12px"><button class="btn" data-a="aadd">إضافة</button><button class="btn sec" data-a="aimport">📥 من ملف Excel</button></div>'+
-    '<p class="mut" style="margin-top:8px">يدخل الموظف باسمه كما كتبته هنا ورمزه المؤقت 123456، ثم يختار رمزاً سرياً خاصاً به في أول دخول. ملف Excel بعمودين: الاسم والرقم الوظيفي. المدير الجديد يدخل من أيقونة 🛡️ برمز مؤقت 123456.</p></div>';
+    '<p class="mut" style="margin-top:8px">يدخل الموظف باسمه كما كتبته هنا ورمزه المؤقت الذي يظهر لك بعد الإضافة، ثم يختار رمزاً سرياً خاصاً به في أول دخول. ملف Excel بعمودين: الاسم والرقم الوظيفي. المدير الجديد يدخل من أيقونة 🛡️ برمزه المؤقت.</p><button class="btn sec block" data-a="asecure" style="margin-top:8px">🔒 تأمين الحسابات ذات الرمز القديم</button></div>';
   h+='<div class="card"><h2>🛡️ المديرون'+(mgrList.length?' <span class="chip">'+mgrList.length+'</span>':'')+'</h2>'+(mgrList.length?mgrList.map(function(m,i){return '<div class="emp"><div class="av">'+esc(String(m.name||m.emp).charAt(0))+'</div><div class="grow"><b>'+esc(m.name||m.emp)+'</b><div class="mut">'+esc(m.emp)+'</div></div>'+((USER&&m.emp!==USER.emp&&!USER.demo)?'<button class="btn sec" data-a="delmgr" data-i="'+i+'">إزالة</button>':(USER&&m.emp===USER.emp&&!USER.demo?'<button class="btn sec" data-a="chcode">تغيير الرمز</button>':''))+'</div>';}).join(''):'<div class="empty">لا يوجد</div>')+'</div>';
   return h;
 }
@@ -560,9 +569,9 @@ var lastGate=['',true],gateMgr=false;
 function showGate(msg,withForm){
   lastGate=[msg,withForm];var g=$('#gate');g.hidden=false;
   if(withForm===false){g.innerHTML='<div class="box"><button class="lang" data-a="lang" translate="no" type="button"></button><div class="logo">📋</div><h1>مخطط الزيارات</h1><p class="mut" style="text-align:center">'+esc(msg||'جارٍ التحميل…')+'</p>'+(msg&&/تعذّر/.test(msg)?'<button class="btn block" onclick="location.reload()">إعادة المحاولة</button>':'')+'</div>';updLangBtn();return;}
-  g.innerHTML='<div class="box"><button class="lang" data-a="lang" translate="no" type="button"></button><button class="mgrbtn'+(gateMgr?' on':'')+'" data-a="gatemgr" type="button" title="دخول المدير" aria-label="دخول المدير">🛡️</button><div class="logo">'+(gateMgr?'🛡️':'📋')+'</div><h1>'+(gateMgr?'دخول المدير':'مخطط الزيارات')+'</h1><p class="mut" style="text-align:center;margin:0 0 8px">'+(gateMgr?'للمديرين فقط. أول مرة: الرمز المؤقت 123456 ثم تختار رمزك':'سجّل الدخول لفتح صفحتك')+'</p>'+
+  g.innerHTML='<div class="box"><button class="lang" data-a="lang" translate="no" type="button"></button><button class="mgrbtn'+(gateMgr?' on':'')+'" data-a="gatemgr" type="button" title="دخول المدير" aria-label="دخول المدير">🛡️</button><div class="logo">'+(gateMgr?'🛡️':'📋')+'</div><h1>'+(gateMgr?'دخول المدير':'مخطط الزيارات')+'</h1><p class="mut" style="text-align:center;margin:0 0 8px">'+(gateMgr?'للمديرين فقط. أول مرة: رمزك المؤقت ثم تختار رمزك':'سجّل الدخول لفتح صفحتك')+'</p>'+
     '<label>'+(gateMgr?'اسم المدير':'الاسم')+'</label><input class="in" id="lemp" autocomplete="username" placeholder="اكتب اسمك كما سجّله المدير">'+
-    '<label>الرمز السري</label><input class="in" id="lpass" type="password" autocomplete="current-password" placeholder="'+(gateMgr?'أول مرة: 123456':'أول مرة: 123456')+'">'+
+    '<label>الرمز السري</label><input class="in" id="lpass" type="password" autocomplete="current-password" placeholder="'+'أول مرة: رمزك المؤقت'+'">'+
     '<div class="err" id="lerr">'+esc(msg||'')+'</div><button class="btn block" id="lgo" style="margin-top:10px">دخول</button></div>';
   updLangBtn();gateAccts();$('#lgo').onclick=doLogin;$('#lpass').onkeydown=function(e){if(e.key==='Enter')doLogin();};
 }
@@ -1221,8 +1230,9 @@ if(a==='addleave'||a==='delleave'){if(RO)return;S.leaves=S.leaves||[];if(a==='de
   else if(a==='demoexit'){USER=null;adminList=null;RO=false;tab='today';render();window.scrollTo(0,0);}
   else if(a==='exitview')exitView();
   else if(a==='arefresh')loadAdmin();
-  else if(a==='aview')enterView(+el.dataset.i);else if(a==='aedit'){var ee=adminList[+el.dataset.i];if(ee){sheet('<h3>✏️ تعديل بيانات الموظف</h3><label>الاسم</label><input class="in" id="en1" value="'+esc(ee.name)+'"><label>الرقم الوظيفي</label><input class="in" id="en2" inputmode="numeric" value="'+esc(ee.emp)+'"><p class="mut">عند تغيير الرقم الوظيفي يُنشأ للموظف رمز سري جديد هو رقمه الوظيفي الجديد، ويختار رمزه الخاص عند أول دخول، وتنتقل زياراته وصوره إلى الرقم الجديد.</p><div class="err" id="enerr"></div><button class="btn block" id="engo">حفظ</button><button class="btn sec block" style="margin-top:8px" id="enx">إلغاء</button>');$('#enx').onclick=closeSheet;$('#engo').onclick=function(){var nm=($('#en1').value||'').trim(),ne=toEn($('#en2').value);if(nm.length<2||!/^\d{3,12}$/.test(ne)){$('#enerr').textContent='اكتب الاسم والرقم الوظيفي (أرقام فقط)';return;}$('#engo').disabled=true;cloud.updateEmployee(ee.emp,ne,nm).then(function(){closeSheet();toast('تم الحفظ ✓');loadAdmin();}).catch(function(er){$('#engo').disabled=false;$('#enerr').textContent=(er&&er.code)||'تعذّر الحفظ';});};}}else if(a==='adel'){var ed=adminList[+el.dataset.i];if(ed)ask('حذف '+ed.name+' وكل زياراته نهائياً؟','حذف').then(function(ok){if(ok)cloud.deleteEmployee(ed.emp).then(function(){toast('تم الحذف');loadAdmin();}).catch(function(){toast('تعذّر الحذف');});});}
+  else if(a==='aview')enterView(+el.dataset.i);else if(a==='aedit'){var ee=adminList[+el.dataset.i];if(ee){sheet('<h3>✏️ تعديل بيانات الموظف</h3><label>الاسم</label><input class="in" id="en1" value="'+esc(ee.name)+'"><label>الرقم الوظيفي</label><input class="in" id="en2" inputmode="numeric" value="'+esc(ee.emp)+'"><p class="mut">عند تغيير الرقم الوظيفي يُنشأ للموظف رمز مؤقت عشوائي يظهر لك بعد الحفظ، ويختار رمزه الخاص عند أول دخول، وتنتقل زياراته وصوره إلى الرقم الجديد.</p><div class="err" id="enerr"></div><button class="btn block" id="engo">حفظ</button><button class="btn sec block" style="margin-top:8px" id="enx">إلغاء</button>');$('#enx').onclick=closeSheet;$('#engo').onclick=function(){var nm=($('#en1').value||'').trim(),ne=toEn($('#en2').value);if(nm.length<2||!/^\d{3,12}$/.test(ne)){$('#enerr').textContent='اكتب الاسم والرقم الوظيفي (أرقام فقط)';return;}$('#engo').disabled=true;var codes=[];cloud.updateEmployee(ee.emp,ne,nm,function(c){codes.push(c);}).then(function(){closeSheet();toast('تم الحفظ ✓');loadAdmin();showCodes(codes);}).catch(function(er){if(showCodes(codes,'<p class="err">لم يكتمل نقل البيانات، احفظ الرمز ثم أعد المحاولة.</p>'))return;$('#engo').disabled=false;$('#enerr').textContent=(er&&er.code)||'تعذّر الحفظ';});};}}else if(a==='adel'){var ed=adminList[+el.dataset.i];if(ed)ask('حذف '+ed.name+' وكل زياراته نهائياً؟','حذف').then(function(ok){if(ok)cloud.deleteEmployee(ed.emp).then(function(){toast('تم الحذف');loadAdmin();}).catch(function(){toast('تعذّر الحذف');});});}
   else if(a==='aexport')exportAll();
+  else if(a==='asecure'){if(USER&&USER.demo){toast('غير متاح في العرض التجريبي');return;}ask('سيتغير رمز كل من لم يختر رمزه الخاص، وتظهر لك الرموز الجديدة لتسلّمها لأصحابها. متابعة؟','نعم، أمّن الحسابات').then(function(ok){if(!ok||!cloudOn()||!cloud.secureDefaults)return;var codes=[];el.disabled=true;toast('جارٍ التأمين…');cloud.secureDefaults(USER.emp,function(c){codes.push(c);}).then(function(){el.disabled=false;if(!showCodes(codes))toast('لا توجد حسابات بالرمز القديم ✓');}).catch(function(e){el.disabled=false;if(!showCodes(codes,'<p class="err">توقفت العملية قبل إكمال الجميع، أعدها لاحقاً.</p>'))toast('تعذّر التأمين: '+((e&&e.code)||''));});});}
   else if(a==='aimport')$('#efile').click();
   else if(a==='mimport')$('#file').click();
   else if(a==='aadd'){
@@ -1230,7 +1240,7 @@ if(a==='addleave'||a==='delleave'){if(RO)return;S.leaves=S.leaves||[];if(a==='de
     if(!nm||!/^\d{3,12}$/.test(en)){toast('اكتب الاسم والرقم الوظيفي (أرقام فقط)');return;}
     el.disabled=true;
     var role=($('#arole')&&$('#arole').value)||'emp';
-    createEmp(en,nm,role).then(function(r){toast(r==='exists'?'الرقم موجود مسبقاً، لم يتغير شيء':'تمت إضافة '+nm+' ✓');el.disabled=false;loadAdmin();}).catch(function(e){el.disabled=false;toast('تعذّرت الإضافة: '+((e&&e.code)||''));});
+    var codes=[];createEmp(en,nm,role,function(c){codes.push(c);}).then(function(r){toast(r==='exists'?'الرقم موجود مسبقاً، لم يتغير شيء':'تمت إضافة '+nm+' ✓');el.disabled=false;loadAdmin();showCodes(codes);}).catch(function(e){el.disabled=false;toast('تعذّرت الإضافة: '+((e&&e.code)||''));showCodes(codes);});
   }
   else if(a==='gonotif'){enableNotifications();}
   else if(a==='togremind'){if(S.remindOn){S.remindOn=false;save();render();toast('تم إيقاف التذكير');}else enableNotifications();}
@@ -1260,9 +1270,9 @@ $('#efile').onchange=function(e){
       if(num&&name)list.push({emp:num,name:name});});});
     if(!list.length){toast('لم أجد أسماء وأرقاماً في الملف');return;}
     return ask('سيتم إنشاء حسابات لـ '+list.length+' موظف. متابعة؟','نعم، أنشئ الحسابات').then(function(ok){
-      if(!ok)return;var okc=0,ex=0,bad=0;
-      return list.reduce(function(p,x,i){return p.then(function(){toast('جارٍ الإنشاء '+(i+1)+' من '+list.length);return createEmp(x.emp,x.name).then(function(r){if(r==='exists')ex++;else okc++;}).catch(function(){bad++;});});},Promise.resolve()).then(function(){
-        sheet('<h3>تمت العملية</h3><p>حسابات جديدة: <b>'+okc+'</b><br>موجودة مسبقاً: <b>'+ex+'</b>'+(bad?'<br>تعذّرت: <b>'+bad+'</b>':'')+'</p><button class="btn block" id="okx">حسناً</button>');$('#okx').onclick=closeSheet;loadAdmin();});
+      if(!ok)return;var okc=0,ex=0,bad=0,codes=[];
+      return list.reduce(function(p,x,i){return p.then(function(){toast('جارٍ الإنشاء '+(i+1)+' من '+list.length);return createEmp(x.emp,x.name,undefined,function(c){codes.push(c);}).then(function(r){if(r==='exists')ex++;else okc++;}).catch(function(){bad++;});});},Promise.resolve()).then(function(){
+        sheet('<h3>تمت العملية</h3><p>حسابات جديدة: <b>'+okc+'</b><br>موجودة مسبقاً: <b>'+ex+'</b>'+(bad?'<br>تعذّرت: <b>'+bad+'</b>':'')+'</p><button class="btn block" id="okx">حسناً</button>');$('#okx').onclick=closeSheet;showCodes(codes,'<p>حسابات جديدة: <b>'+okc+'</b> · موجودة مسبقاً: <b>'+ex+'</b> · تعذّرت: <b>'+bad+'</b></p>');loadAdmin();});
     });
   }).catch(function(){toast('تعذّرت قراءة الملف');});
 };
